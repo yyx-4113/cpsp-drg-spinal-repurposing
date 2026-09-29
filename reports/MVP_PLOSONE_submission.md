@@ -380,3 +380,16 @@ This article will be published under the Creative Commons Attribution (CC BY) li
   - Breadth flip: ADRA2A Tier-1 (620-drug) AUC 0.618 → full-library (3,085-drug) 0.532 (p = 0.118, NS). Sources: `results/tables/P6_reverse_control.csv`, `P6_enrichment_mw_confounder_check.csv`, `P6_BH_correction.csv`, `P6_breadth_chembl_power.csv`.
 
 **Supplementary Information** (separate file `MVP_PLOSONE_supplementary.md`; not counted toward the PLOS ONE display-item total): Supplementary Tables **S1** (P5 hub lineage consensus), **S2** (P5 GSE325938 Visium regionalisation), **S3** (P6 reverse-control detail), **S4** (P6 multivariate physicochemical control and Benjamini–Hochberg correction), **S5** (19 gene-set members and provenance), **S6** (random-effects meta-analysis, heterogeneity statistics, and the non-circular translation test), **S7** (docking target-set bootstrap stability). The completed **STROBE 2007** checklist for this observational reanalysis is provided as a separate Supporting Information file, `MVP_STROBE_checklist.md`.
+
+## Supporting information
+
+The following supplementary tables accompany this article (file `Supporting_Information.docx`):
+
+- **S1 Table.** Cross-dataset hub lineage consensus (P5).
+- **S2 Table.** Visium GSE325938 spatial regionalisation of the 35 hubs (P5).
+- **S3 Table.** Reverse positive-control docking AUCs (P6).
+- **S4 Table.** Multivariate physicochemical control and Benjamini–Hochberg correction (P6).
+- **S5 Table.** A priori gene-set members and provenance (P3).
+- **S5b Table.** Set-level Benjamini–Hochberg correction across gene sets (P3).
+- **S6 Table.** Random-effects sensitivity, heterogeneity, and the non-circular translation test.
+- **S7 Table.** Bootstrap stability of the docking target set (P3/P6).
