@@ -26,6 +26,7 @@
 | `Fig4_spinal_lineage_visium.png` | **Figure 4** | 350 DPI |
 | `Fig5_docking_honest_null.png` | **Figure 5** | 350 DPI |
 | `Supporting_Information.docx` | **Supplementary Information** | S1–S7（含 S5b），每个 SI 项均带 S 编号、<20 MB。图注已列于主稿文末。 |
+| `Human_Participants_Research_Checklist.docx` | **Other** | ⚠️ **PLOS 技术检查退回要求补件（稿件号 PONE-D-26-48972）**。本稿含人类数据集 GSE158825，须作为 "Other" 文件上传。已按 2026 版清单三条据实填写（Q1 未自获伦理批准→说明原始 GEO 沉积已含 IRB/知情同意；Q2 无前瞻性招募→N/A；Q3 回顾性档案数据→已填数据获取日期 2026-09 与"未接触可识别信息"，引用主稿 Methods L180）。 |
 | `STROBE_Checklist.docx` | **Supporting Information / 可选** | ⚠️ 见第 3 节「STROBE 适用性」说明，确认后再决定是否上传。 |
 
 > PLOS ONE 要求：**图必须作为单独文件上传，不得仅嵌在主稿**（本包图件已单独提供，主稿内嵌版仅供审稿预览）；**表必须内嵌主稿**（本包表 1–3 已内嵌）；**SI 图注须列于主稿末尾**（已在 `Manuscript.docx` 文末补 "Supporting information" 段）。
@@ -78,10 +79,12 @@
 5. 传 `Supporting_Information.docx` → *Supplementary Information*。
 6. 传 `Cover_Letter.docx` → *Cover Letter*。
 7. 声明步骤：确认作者贡献、数据可用性（Zenodo DOI）、利益声明（在申基金措辞）、AI 使用披露。
-8. （可选）传 `STROBE_Checklist.docx` → *Supplementary Information*（见 §3）。
-9. 预览 EM 生成的 PDF 校样：确认 Methods 在末、表 1–3 在、图注在、无 `[truncated]`/中文/占位符。
-10. **Submit**（需你本人凭据）。
+8. （必传·补件）传 `Human_Participants_Research_Checklist.docx` → **Other**（PLOS 退回要求，见 §1 行说明）。
+9. （可选）传 `STROBE_Checklist.docx` → *Supplementary Information*（见 §3）。
+10. 预览 EM 生成的 PDF 校样：确认 Methods 在末、表 1–3 在、图注在、无 `[truncated]`/中文/占位符。
+11. **Submit**（需你本人凭据）。
 
 ---
 
 *版本 v1.8.0；可复现包 Zenodo record 23031999（concept DOI 10.5281/zenodo.23031998）。源稿件 `reports/MVP_PLOSONE_submission.md` 经 `scripts/build_sr_submission_pack.py` 重建为 `Manuscript.docx`。*
+*2026-10-01 更新（PLOS 技术检查退回 PONE-D-26-48972）：① 主稿 Methods 伦理段补"数据于 2026-09 从 NCBI GEO 获取 + 作者未接触可识别个体信息"两句（仅文本，无数字改动）；② 重建 docx，四级闸门复跑仍全绿；③ 新增填写好的 `Human_Participants_Research_Checklist.docx`（按 2026 版三条作答），作为 EM "Other" 文件上传。*
