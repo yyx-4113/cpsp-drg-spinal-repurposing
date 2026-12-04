@@ -221,6 +221,27 @@ def build_manuscript(path: str, title: str) -> str:
     return path
 
 
+def build_table4() -> str:
+    """Table 4: the ten tractable docking targets.
+
+    These rows used to sit inside Results as two inline markdown tables
+    (Panel A and Panel B).  KJP wants tables on separate sheets, and the
+    journal allows at most 10 display items, so the two panels are merged
+    into one sheet with a Group column rather than split into two files.
+    """
+    src = open(os.path.join(ROOT, "reports", "MVP_KJP_table4.md"),
+               encoding="utf-8").read().strip()
+    blocks = [b.strip() for b in src.split("\n\n") if b.strip()]
+    doc = kjp_document()
+    caption, *rest = blocks
+    B.para(doc, caption, bold=True, size=12, space_after=8, align=WD_ALIGN_PARAGRAPH.LEFT)
+    for b in rest:
+        B.render_markdown(doc, b)
+    path = os.path.join(OUT, "Table 4.docx")
+    doc.save(path)
+    return path
+
+
 def copy_figures_tif() -> list[str]:
     from PIL import Image
 
@@ -254,6 +275,7 @@ def main() -> int:
     BP.build_table1(blocks["1"])
     BP.build_table2()
     BP.build_table3(blocks["3"])
+    build_table4()
 
     figs = copy_figures_tif()
 

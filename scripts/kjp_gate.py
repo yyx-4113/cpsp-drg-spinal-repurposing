@@ -185,23 +185,28 @@ def main() -> int:
     chk("PASS" if not bad else "FAIL", "figure resolution/size", str(bad or "all >=300 dpi, 900-3000 px"))
 
     tables = sorted(f for f in os.listdir(PACK) if f.startswith("Table ") and f.endswith(".docx"))
-    chk("PASS" if len(tables) == 3 else "FAIL", "table files", f"{len(tables)} files")
+    chk("PASS" if len(tables) == 4 else "FAIL", "table files", f"{len(tables)} files")
     inline = len(doc.tables)
-    chk("PASS" if inline == 0 else "WARN", "tables not embedded in manuscript",
+    chk("PASS" if inline == 0 else "FAIL", "tables not embedded in manuscript",
         f"{inline} inline table(s) - KJP wants tables on separate sheets")
 
     total = len(figs) + len(tables)
     chk("PASS" if total <= 10 else "FAIL", "display item count (limit 10)", str(total))
 
-    # ---- appendices -------------------------------------------------------
-    # KJP has no "supplemental file" category; material too large for the body
-    # must appear as an Appendix.  Renaming the PLOS wording to "Appendix
-    # Table Sx" makes the vocabulary consistent, but if no Appendix section
-    # exists in the manuscript those pointers dangle.
-    n_app = len(re.findall(r"Appendix (?:Table|Fig)", md))
-    has_app = any(b == "Appendix" or b.lower().startswith("appendix") for b in body)
-    chk("PASS" if n_app and has_app else "FAIL",
-        "appendix pointers resolve", f"{n_app} in-text pointer(s), Appendix section present={has_app}")
+    # ---- archived supplement ---------------------------------------------
+    # KJP has no "supplemental file" category, so the supporting tables live in
+    # the Zenodo archive and are cited by DOI.  A pointer to "Table Sx" is only
+    # legitimate if the DOI is in the text and Sx is a table that archive holds.
+    s_ptrs = sorted(set(re.findall(r"Table S(\d+b?)", md)), key=lambda x: (len(x), x))
+    has_doi = "10.5281/zenodo.23031998" in md
+    archive = {"1", "2", "3", "4", "5", "5b", "6", "7"}
+    unknown = [p for p in s_ptrs if p not in archive]
+    chk("PASS" if has_doi and s_ptrs and not unknown else "FAIL",
+        "supplement archived and resolved",
+        f"pointers {s_ptrs}, Zenodo DOI={has_doi}, outside archive={unknown}")
+    n_app = len(re.findall(r"Appendix", md))
+    chk("PASS" if n_app == 0 else "WARN", "no dangling Appendix pointers",
+        f"{n_app} occurrence(s)" if n_app else "none")
 
     # ---- report -----------------------------------------------------------
     n_fail = sum(1 for s, _, _ in results if s == "FAIL")

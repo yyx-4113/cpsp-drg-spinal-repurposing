@@ -38,8 +38,17 @@ SUP = {"⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
        "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9"}
 SUP_CHARS = "".join(SUP)
 
+AFFILIATION = ("The Second Affiliated Hospital of Fujian University of Traditional Chinese "
+               "Medicine, No. 282 Wusi Road, Gulou District, Fuzhou, Fujian 350003, China")
+PHONE = "+86-186-5036-8183"
+
 # Superscripts that are exponents, not citations.  Protected before scanning.
-POWERS = ["I²", "R²", "χ²", "τ²", "w²", "w_i²", "w_i²"]
+POWERS = ["I²", "R²", "χ²", "τ²", "w²", "w_i²", "w_i⁴", "w_i²"]
+
+# A superscript digit immediately after one of these characters is an exponent
+# or a chemical label, never a citation: 10⁻⁴, Φ⁻¹, α²A, Σw_i⁴.  Without this
+# the converter rewrites them as "[4]", "[1]" and "[2]" (observed in v0.1).
+EXPONENT_PREFIX = "⁻^αβγδΣτΦχ"
 
 JOURNAL_ABBREV = {
     "Acta Pharmacologica Sinica": "Acta Pharmacol Sin",
@@ -189,6 +198,9 @@ def main() -> int:
     order: list[str] = []
 
     def convert_run(m):
+        # exponent or chemical label, not a citation: leave the glyphs alone
+        if m.start() > 0 and text[m.start() - 1] in EXPONENT_PREFIX:
+            return m.group(0)
         digits = "".join(SUP.get(c, "") for c in m.group(0))
         parts = re.split(r"[,–\-]", "".join(SUP.get(c, c) if c in SUP else c
                                             for c in m.group(0)))
@@ -227,11 +239,10 @@ def main() -> int:
     title_block = (
         f"# {title}\n\n"
         "**Yongxin Yang**¹\n\n"
-        "¹ The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine, "
-        "Fuzhou, Fujian 350003, China\n\n"
-        "**Corresponding author:** Yongxin Yang, The Second Affiliated Hospital of Fujian University "
-        "of Traditional Chinese Medicine, Fuzhou, Fujian 350003, China. "
-        "Tel: <<TODO-PHONE>>. ORCID 0009-0004-9698-6552. Email: 960856791@qq.com"
+        f"¹ {AFFILIATION}\n\n"
+        "**Corresponding author:** Yongxin Yang, "
+        f"{AFFILIATION}. Tel: {PHONE}. ORCID 0009-0004-9698-6552. "
+        "Email: 960856791@qq.com"
     )
 
     out = [title_block, "", "## Abstract", "", ABSTRACT, "",
@@ -260,21 +271,23 @@ def main() -> int:
 
     open(OUT, "w", encoding="utf-8").write(text_out)
 
-    body_words = wc("\n".join(
-        x for k, x in (("Introduction", sec["Introduction"]),
-                       ("Methods", sec.get("Materials and Methods", sec.get("Methods", ""))),
-                       ("Results", sec["Results"]),
-                       ("Discussion", sec["Discussion"]),
-                       ("Conclusions", sec.get("Conclusions", "")))
-    ))
     print(f"wrote {OUT}")
     print(f"citations: {len(mapping)} distinct, max number {max(int(v) for v in mapping.values())}")
     print(f"references: {len(new_refs)}")
     if UNMAPPED:
         print("journals left unabbreviated:", sorted(set(UNMAPPED)))
     print(f"abstract words: {wc(ABSTRACT)} (limit 250)")
-    print(f"main text words: {body_words} (KJP meta-analysis limit 8000)")
-    return 0
+
+    # --- editorial compression, applied last and audited --------------------
+    # Conversion preserves every sentence, which leaves the body at ~12,000
+    # words against an 8,000-word limit.  The compression pass is a separate,
+    # number-audited step so that prose can be cut without losing evidence.
+    if os.environ.get("KJP_SKIP_COMPRESS"):
+        print("[skip] compression disabled by KJP_SKIP_COMPRESS")
+        return 0
+    import compress_kjp_body
+    rc = compress_kjp_body.main()
+    return rc
 
 
 if __name__ == "__main__":
