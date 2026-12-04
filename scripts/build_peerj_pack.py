@@ -242,10 +242,15 @@ def build_si_tables() -> str:
 
 
 def build_si_article() -> str:
-    doc = peerj_document()
-    render(doc, open(STROBE, encoding="utf-8").read())
-    path = os.path.join(OUT, "Supplemental Article S1.docx")
-    doc.save(path)
+    # PeerJ: "Supplemental Articles: Submit as PDF".  No office suite is
+    # installed on this machine, so the PDF is typeset directly from the
+    # markdown source by build_strobe_pdf.py (deterministic, no MS Word).
+    import build_strobe_pdf as strobe
+
+    path = os.path.join(OUT, "Supplemental Article S1.pdf")
+    strobe.register_fonts()  # fail fast if no usable Unicode face
+    rc = strobe.build(args_src=STROBE, args_out=path)
+    assert rc == 0, "STROBE PDF build failed"
     return path
 
 

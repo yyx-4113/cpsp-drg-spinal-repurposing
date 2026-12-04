@@ -17,10 +17,15 @@
 | `Table 3.docx` | Table | 三个实体：Panel A、Panel B、3b 判定表 |
 | `Supplemental Data S1.docx` | Supplemental File | re-docking 验证（正文 Methods 引用为 Data S1） |
 | `Supplemental Tables S1-S7.docx` | Supplemental File | 原 Supplementary Tables S1–S7 |
-| `Supplemental Article S1.docx` | Supplemental File | STROBE 2007 清单 |
+| `Supplemental Article S1.pdf` | Supplemental File | STROBE 2007 清单；**PeerJ 明文要求 Supplemental Articles 交 PDF**，故为 PDF 而非 docx |
 
 正文与补充材料的交叉引用已统一为 PeerJ 写法（`Table S1`、`Data S1`、`Article S1`），
 不再出现 `Supplementary Table` / `Supporting information`。
+
+> **版本对应关系（如实记录）**：`tag v2.0.0` 早于本次「Supplemental Article S1 由 docx 改 PDF」
+> 的打包修正，因此 v2.0.0 树内该文件为 .docx。本修正**只改文件格式与本文档**：6 个 docx 的
+> 文本层重建前后 sha256 完全一致（Manuscript.docx 106,843 字符，同一哈希），图片与结果表零改动。
+> 已推送到 main，未重打 v2.0.0 tag（重打 tag 会破坏已发布引用的不可变性）。
 
 ---
 
@@ -75,10 +80,11 @@ GSE158825 的 IRB 与知情同意记录在该数据集的原始存档中；动�
 | 摘要 | ≤500 词 / 3,000 字符，无参考文献 | ✅ 271 词 / 2,025 字符 |
 | 图 | 单独文件，文件名含图号，≥300 dpi，900–3000 px | ✅ 5 个文件 |
 | 表 | 单独文件，文件名含表号 | ✅ 3 个文件 |
-| 补充材料命名 | `Supplemental [Item] S[number]` | ✅ Data S1 / Tables S1-S7 / Article S1 |
+| 补充材料命名 | `Supplemental [Item] S[number]` | ⚠️ Data S1 / Article S1 合规；`Supplemental Tables S1-S7.docx` 为**已接受的偏差**（源实为 8 张表，含 S5b，合并一文件便于阅读；若编辑要求拆分再拆） |
+| 补充材料格式 | 图 PDF/JPG/EPS/PNG；表 PDF/DOCX/XLSX；**Article 必须 PDF** | ✅ Data S1=docx、Tables S1-S7=docx、Article S1=pdf |
 | 引用格式 | 作者—年份，文献表按作者字母排序 | ✅ 40 条 |
 | Cover letter | 不需要 | — （用 "Notes to Staff" 字段代替） |
-| 篇幅附加费 | 排版后 >35 页加收 | **未实测**：本机无 PDF 转换工具，无法得到真实页数。按 15,000 词、12 pt 单栏估算约 30 页上下，接近阈值；投稿系统生成 PDF 后请核对实际页数 |
+| 费用 | 固定 APC，无页数/篇幅附加费 | ✅ 官方定价页（2026-12-01 更新）只列 APC $2,370 + 当地税，可选加项仅「非商业许可 $395」「按字数计价的语言润色」；**未见任何 page/length surcharge**。故篇幅长短不影响费用，无需预估页数 |
 
 ---
 
@@ -86,11 +92,16 @@ GSE158825 的 IRB 与知情同意记录在该数据集的原始存档中；动�
 
 ```
 python scripts/convert_to_peerj.py     # PLOS 源 → PeerJ 源（引用重写、章节重排、表格拆分）
-python scripts/build_peerj_pack.py     # 构建本包
+python scripts/build_peerj_pack.py     # 构建本包（含 STROBE → PDF）
 python scripts/peerj_gate.py           # PeerJ 版式门禁（27 项）
 python scripts/p7_consistency_gate.py  # 数字/声明一致性（66 项）
 python scripts/gate_consistency.py     # 跨文件一致性（57 项）
+python scripts/peerj_presubmit_audit.py  # 投稿前合规体检（27 项：纸张/页边距/字体/对齐/
+                                         # 表格单页适应/图像像素边界/补充材料格式与体积）
 ```
+
+当前状态（2026-12-04 复核）：peerj_gate 27/27、p7 66/0、consistency 57/0、
+presubmit_audit **FAIL=0 / WARN=1**（WARN 即上表所述 Tables S1-S7 合并命名）。
 
 `convert_to_peerj.py` 的两处非机械改动已写入代码注释并留痕：
 引用编号→作者年份时，`I²`、`w_i²`、`10⁻¹⁰` 等幂次上标必须保护，否则会被误当成文献 2/4/10；
@@ -111,7 +122,44 @@ python scripts/gate_consistency.py     # 跨文件一致性（57 项）
 - **主动一句**：在 Notes to Staff 写一行事实性说明（曾投 PLOS ONE，政策条款拒稿、未给具体理由，
   现按同行评审意见完成修订并改投）。COPE 框架下编辑之间可以互询，主动说明可避免日后被问到时
   显得有所隐瞒；但也会把一个本不存在于 PeerJ 记录中的事件带入本案。
+- **第三条路（本次核实官方政策时新发现，供参考）**：PeerJ 有明文 **"Prior Peer Review
+  Consideration"** 政策——愿意采用其他期刊已完成的同行评审，以缩短决定时间。走这条路需：
+  ①取得原刊书面许可（作为 Supplemental File 上传）；②在 Notes to Staff 说明；③上传
+  "external reviews" 类型的评审文件；④另交一份"据评审所作修改"的说明文档。本稿手上的
+  PLOS R1/R2 报告正好可用，但**必须先向 PLOS 申请书面许可**，且等于主动披露投稿史。
+  该路径收益是可能直接进入修回而非再送审，成本是披露与等待许可。
 
 我的建议：**不主动展开叙事，但如被问及则如实回答**，并在投稿前确认稿件自身已无任何可被
 追溯的声明-产物不符（本次审计的四项：数据可用性、AI 披露、引用真实性、图像复用，均已逐项实测）。
 这一条最终由作者决定，本包不代作选择。
+
+---
+
+## 六、投稿入口与操作顺序（2026-12-04 实测）
+
+**入口**：<https://peerj.com/new> —— 实测 2026-12-04 12:55 (GMT+8) 打开即**跳转至
+<https://peerj.com/login>**，即必须先登录才进入投稿向导。另一条同址路径：期刊主页
+<https://peerj.com/journals/peerj> 的 "Submit article" / "Submit now" 按钮同样指向 `peerj.com/new`。
+投稿系统是 PeerJ 自建系统，**不是 Editorial Manager / ScholarOne**，无需另找出版社投稿平台。
+
+**登录**：用已有 PeerJ 账号；若无则在同一登录页注册。建议注册/登录邮箱与稿件 cover page 一致
+（960856791@qq.com），并在账号里绑定 ORCID `0009-0004-9698-6552`。
+
+**上传顺序（一个文件一个槽位，共 12 个文件）**：
+
+| 序 | 文件 | 槽位 |
+|---|---|---|
+| 1 | `Manuscript.docx` | Manuscript |
+| 2–6 | `Figure 1.png` … `Figure 5.png` | Figure ×5（一图一文件，**勿合并**） |
+| 7–9 | `Table 1.docx`、`Table 2.docx`、`Table 3.docx` | Table ×3 |
+| 10 | `Supplemental Data S1.docx` | Supplemental file（标签 Data S1） |
+| 11 | `Supplemental Tables S1-S7.docx` | Supplemental file（标签 Tables S1-S7） |
+| 12 | `Supplemental Article S1.pdf` | Supplemental file（标签 Article S1） |
+
+**表单字段**：Title / Abstract / Keywords / Funding / Competing Interests /
+Author Contributions / Data Availability 全部见本文件第二节，直接复制。
+
+**提交前最后三件事**：
+1. 确认系统生成的 PDF 里行号连续、图注位置正确、表格未挤成乱码（系统会重排，务必看一眼）；
+2. 确认"是否正在其他期刊审理"如实答 **否**（本稿当前不在任何刊审理中）；
+3. Notes to Staff 按第五节的决定填写或不填。
