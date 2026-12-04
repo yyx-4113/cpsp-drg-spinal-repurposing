@@ -60,3 +60,6 @@ zenodo_token.txt
 submission/zenodo/*.zip
 submission/zenodo/cpsp_drg_repurposing_deposit.zip.*
 submission/zenodo/00_REASSEMBLE.txt
+
+# ---- PeerJ upload fallbacks (regenerable via scripts/build_peerj_fallback_formats.py) ----
+PeerJ_submission_v2.0.0/_fallback/
