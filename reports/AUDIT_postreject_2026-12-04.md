@@ -178,3 +178,51 @@ R1-6 / R2-4 组成 vs 细胞特异：Discussion 明写，**deconvolution 未做*
   故未评估。这两个靶点不参与通过率统计。
 - 库内配体走 RDKit+Meeko（带极性氢），参考配体走 OpenBabel——两条预处理路径不同，
   已在 H3-3 作为限制说明。
+
+---
+
+## I. 改投 PeerJ：格式转换与新发现的引用错误（2026-12-04）
+
+### I1. 转换中发现的**引文错误**（非格式问题，需修）
+
+以 Crossref 元数据逐条比对 40 条参考文献的作者与题名，发现三处与出版记录不符：
+
+| ref | 原稿 | Crossref 实际 | 性质 |
+|---|---|---|---|
+| 35 | Zhang, Y. et al. | **Xing F**, Kong C, Bai L, … | **第一作者错误**。DOI 10.1177/1744806917718753 指向的论文第一作者为 Xing F，非 Zhang。已按 Crossref 更正 |
+| 13 | …cause primary erythermalgia. | …**in patients with** primary erythermalgia | 题名被改写（漏 "in patients with"） |
+| 16 | A phase II randomized, double-blind, placebo-controlled, parallel-group, multicenter study of the Nav1.7 blocker PF-05089771… | **Efficacy of** the Nav1.7 blocker PF-05089771 **in a randomised, placebo-controlled, double-blind clinical study**… | 题名被改写为不存在的表述 |
+
+处理：参考文献条目改用 Crossref 作者全名单与出版题名，源文题名仅作兜底；40 条全部保留 DOI。
+**这是本轮唯一影响"引用真实性"的发现**，且属于可被任何期刊自动筛查命中的类型。
+
+### I2. PeerJ 与 PLOS 的版式差异（均已实测官方页，不凭记忆）
+
+- 引用为**作者—年份**、文献表按作者字母排序（PLOS 版为上标编号）。已全量重写：61 处引用组，40 条全部被引。
+- **图、表必须单独上传，稿件内不得嵌入**（PLOS 相反，要求稿件内嵌图）。已拆为 `Figure 1–5.png` 与 `Table 1–3.docx`。
+- 章节顺序要求 Methods 在 Results 之前（PLOS 版 Methods 在 Conclusions 之后）。已重排。
+- 需行号；12 pt Times；1 英寸页边距；摘要 ≤500 词/3,000 字符（现 271 词/2,025 字符）。
+- 不需要 cover letter（用 Notes to Staff 替代）——原 cover letter 里那句不可自证的"预注册"因此失去载体。
+
+### I3. 转换脚本的两处非机械处理（否则会静默毁坏正文）
+
+- **幂次与引用共用上标字形**：`w_i²`、`(d_i − d_FE)²`、`10⁻¹⁰`、`I²`、`τ²` 若按引用编号转换，会分别变成文献 2/4/10 的引用。已加"幂次保护"，按字面保留，并逐处核对前置字符（w/i/)/⁻/I/R/τ/α）确认无遗漏。
+- **原文自带"叙述式引用 + 上标"**（`(Yin et al., 2016¹¹)`、`(Flatters et al., 2008⁴⁰)`）：需丢弃冗余上标而非二次转换，否则产生 `(Yin et al., 2016 (Yin et al., 2016))`。
+
+### I4. 版本与 DA 声明
+
+- 升级 v2.0.0（`CITATION.cff` / `README.md` / `.zenodo.json` / 稿件 DA）。
+- **DA 措辞按实际差异重写**：不能再写"结果表与图与归档快照逐字节一致"——v2.0.0 新增了 `P6_redock_validation.csv/.json`。实测 `git diff v1.8.0 -- results/tables` 为**纯新增 2 文件、0 修改**，`figures/` 零改动，故 DA 改为"v2.0.0 新增 re-docking 产物与版式调整；既有结果表与图未改动、与归档快照逐字节一致"。
+
+### I5. 门禁变更（venue-aware）
+
+- 新增 `scripts/peerj_gate.py`（27 项）：无内嵌图/表、章节顺序、封面页、无上标引用、40 条文献且全部被引、摘要长度、图件几何、表文件与 35 行、行号。
+- `p7_consistency_gate.py` 与 `gate_consistency.py` 原读 PLOS 稿件且假设编号文献与 Display items 表头；已改指 PeerJ 稿件，并把三处 PLOS 版式断言替换为等价 PeerJ 断言（参考文献作者—年份完整性、表源在 `MVP_PeerJ_tables.md`、图表文件数与正文引用一致）。
+- `verify_sr_docx.py` / `gate_word.py` 断言 `inline_shapes == 5`，与 PeerJ 要求相反，**仅适用于已退役的 PLOS 包**，不再对 PeerJ 包运行。
+- 终态：peerj_gate 27/27、p7 66/0/0、gate_consistency 57/0。
+
+### I6. Re-docking 三段的落位（用户确认方案）
+
+- Methods 段 → 正文 `Structure-based repurposing` 末（`Re-docking validation`，指向 Supplemental Data S1）。
+- Results 段 → `Supplemental Data S1.docx`（正文不出现 "3/8"，避免被读成"协议大部分失灵"）。
+- Discussion 限制句 → 并入既有 docking 限制段，明确"分数只在药物样疏水化学空间内可解释"。

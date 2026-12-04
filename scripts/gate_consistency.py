@@ -25,7 +25,7 @@ def rtxt(p):
     with open(p, encoding="utf-8") as f:
         return f.read()
 
-MS = rtxt(os.path.join(R, "MVP_PLOSONE_submission.md"))
+MS = rtxt(os.path.join(R, "MVP_PeerJ_submission.md"))
 SUP = rtxt(os.path.join(R, "MVP_PLOSONE_supplementary.md"))
 CL = rtxt(os.path.join(R, "MVP_PLOSONE_cover_letter.md"))
 RS = rtxt(os.path.join(R, "_quarantine", "MVP_ScientificReports_reporting_summary.md"))
@@ -219,7 +219,8 @@ check("repo URL identical (MS/CL)", MS.count(URL)==1 and CL.count(URL)>=1, f"MS=
 title = re.search(r'^# (.+)$', MS, re.M).group(1)
 check("title identical SUP/CL", title in SUP and title in CL, "")
 # references count
-nref = len(re.findall(r'^\d+\.', MS, re.M))
+nref = len([l for l in MS.split('## References')[1].split('## Figure legends')[0].split('\n')
+            if re.match(r'^[A-Z][^\n]{3,}?\.\s(19|20)\d{2}\.', l.strip())])
 # v1.6 (Round 9): 36 references (added Bertoch 2025 suzetrigine trial, Yin 2016 Nav1.8, Cooper 2024 DRG neuronal loss)
 # v1.7 (Round 10 Tier-2 T2): 37 references (added Flatters 2008 Pain 135:119-130, doi:10.1016/j.pain.2007.05.013,
 #      the SMIR day-32 dissipation citation underpinning the GSE267799 two-model incision-arm caveat at L152)

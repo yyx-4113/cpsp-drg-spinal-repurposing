@@ -4,15 +4,19 @@
 #   (2) checks Nature limits (title <= 20 words, abstract <= 200 words, display items <= 8)
 #   (3) verifies references are numbered by FIRST CITATION order
 #   (4) recomputes every headline number straight from results/tables and fails on mismatch
+import glob
 import os, re, json, sys
 import numpy as np, pandas as pd
 
 ROOT = "D:/2026.9/极速交付9月会员日优惠套路/01_AI生信-虚拟多重筛药/慢性疼痛"
 TAB  = os.path.join(ROOT, "results/tables")
-MS   = os.path.join(ROOT, "reports/MVP_PLOSONE_submission.md")
+MS   = os.path.join(ROOT, "reports/MVP_PeerJ_submission.md")
+TABLES_MD = os.path.join(ROOT, "reports/MVP_PeerJ_tables.md")
 STROBE = os.path.join(ROOT, "reports/MVP_STROBE_checklist.md")
 COMPLIANCE = os.path.join(ROOT, "reports/MVP_PLOSONE_compliance_check.md")
 txt  = open(MS, encoding="utf-8").read()
+txt_tables = txt + "\n" + (open(TABLES_MD, encoding="utf-8").read()
+                            if os.path.exists(TABLES_MD) else "")
 fails, warns, oks = [], [], []
 
 # ---------------------------------------------------------------- (1) forbidden tokens
@@ -127,40 +131,42 @@ if len(adra) and float(adra.iloc[0]["BH_q_size_indep"]) < 0.05:
 else:
     fails.append("ADRA2A size-indep BH q not significant in P6_BH_correction.csv"); print("  FAIL  ADRA2A size-indep BH q check")
 
-# ---------------------------------------------------------------- (3) reference order
-print("\n" + "=" * 78); print("[3] REFERENCE FIRST-CITATION ORDER"); print("=" * 78)
+# ---------------------------------------------------------------- (3) references
+print("\n" + "=" * 78); print("[3] REFERENCES (PeerJ author-year)"); print("=" * 78)
 body = txt.split("\n## References")[0]
-SUPD = {"⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
-        "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9"}
-# NOTE: only true superscripts. U+2080-U+2089 are SUBscripts and must not be in the class,
-# otherwise ordinary text containing them is mistaken for a citation marker.
-# U+207B is the superscript minus used to render ranges such as 15–20.
-SUPCLS = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"
-nums, firstseen = [], []
-for m in re.finditer(f"[{SUPCLS}][{SUPCLS}\u207b\u2013]*", body):
-    s = "".join(SUPD.get(c, c) for c in m.group(0)).replace("\u207b", "-").replace("\u2013", "-")
-    for part in re.split(r"[,]", s):
-        if "-" in part:                       # expand a citation range  a-b
-            a, b = part.split("-")
-            if a.isdigit() and b.isdigit(): part_list = list(range(int(a), int(b) + 1))
-            else: continue
-        else:
-            part_list = [int(part)] if part.isdigit() else []
-        for n in part_list:
-            nums.append(n)
-            if n not in firstseen: firstseen.append(n)
-expected = list(range(1, max(firstseen) + 1))
-print(f"  first-appearance sequence : {firstseen}")
-print(f"  expected (complete list)  : {expected}")
-# Citations need not appear in numeric order in the body text; what matters for a
-# correct reference list is completeness (every number 1..N cited, no gaps/dups).
-if set(firstseen) == set(expected):
-    print("  OK    every cited reference 1..%d present, no gaps or duplicates" % max(firstseen))
+REF_ENTRY = re.compile(r"^[A-Z][^\n]{3,}?\.\s(19|20)\d{2}\.")
+CITE_RE = re.compile(r"\((?:[A-Z][^();]{0,70}?), (?:19|20)\d{2}"
+                     r"(?:; [^();]{0,70}?, (?:19|20)\d{2})*\)")
+ref_sec = txt.split("\n## References")[1].split("\n## Figure legends")[0]
+entries = [l.strip() for l in ref_sec.split("\n") if REF_ENTRY.match(l.strip())]
+cites = CITE_RE.findall(body) if False else CITE_RE.finditer(body)
+cites = [m.group(0) for m in CITE_RE.finditer(body)]
+# a group can hold several citations: "(Pokhilko, Nash & Cader, 2020; Qu et al., 2024)"
+cited = set()
+for _g in cites:
+    for _part in _g.strip("()").split(";"):
+        _m = re.match(r"\s*([A-Z][A-Za-z\u2019'\-]+)", _part)
+        if _m:
+            cited.add(_m.group(1))
+surnames = {re.match(r"^([A-Z][A-Za-z\u2019'\-]+)", e).group(1) for e in entries}
+print(f"  author-year citation groups: {len(cites)}")
+print(f"  reference list entries     : {len(entries)}")
+if len(entries) == 40:
+    oks.append("reference list has 40 entries"); print("  OK    reference list has 40 entries")
 else:
-    fails.append(f"reference gap: cited set {sorted(set(firstseen))} != 1..{max(firstseen)}")
-nlist = len(re.findall(r"^\d+\. ", txt.split("\n## References")[1].split("\n## Acknowledgements")[0], flags=re.M))
-print(f"  reference list entries    : {nlist} (max cited {max(firstseen)}) -> {'OK' if nlist == max(firstseen) else 'FAIL'}")
-if nlist != max(firstseen): fails.append(f"reference list {nlist} entries != {max(firstseen)} citations")
+    fails.append(f"reference list has {len(entries)} entries, expected 40")
+    print(f"  FAIL  reference list has {len(entries)} entries, expected 40")
+orphan = sorted(cited - surnames)
+if not orphan:
+    oks.append("every cited surname resolves to a reference")
+    print("  OK    every cited surname resolves to a reference")
+else:
+    fails.append(f"cited surnames with no reference: {orphan}")
+    print(f"  FAIL  cited surnames with no reference: {orphan}")
+uncited = sorted(surnames - cited)
+if uncited:
+    warns.append(f"reference(s) never cited in text: {uncited}")
+    print(f"  WARN  never cited: {uncited}")
 
 # ---------------------------------------------------------------- (4) number re-derivation
 print("\n" + "=" * 78); print("[4] NUMBER RE-DERIVATION FROM SOURCES"); print("=" * 78)
@@ -268,7 +274,9 @@ p6_df = pd.read_csv(os.path.join(TAB, "P6_target_selection.csv")).set_index("sym
 # accessibility/negative controls) separated by a prose line, so there are TWO identical
 # header rows. Capture BOTH with finditer (re.search would only see Panel A and silently
 # under-check 3 targets — exactly the kind of partial-coverage gap this block exists to close).
-m3a_iter = re.finditer(r"\|\s*Target\s*\|\s*meta_Z\s*\|\s*meta_FDR\s*\|\s*consistency\s*\|\s*FDR_RE\s*\|\s*n_holo_PDB\s*\|.*?(?=\n\n|\Z)", txt, flags=re.S)
+# PeerJ uploads tables as separate files, so Table 3a is read from the table
+# source (reports/MVP_PeerJ_tables.md), which is what Table 3.docx is built from.
+m3a_iter = re.finditer(r"\|\s*Target\s*\|\s*meta_Z\s*\|\s*meta_FDR\s*\|\s*consistency\s*\|\s*FDR_RE\s*\|\s*n_holo_PDB\s*\|.*?(?=\n\n|\Z)", txt_tables, flags=re.S)
 blocks = [m.group(0) for m in m3a_iter]
 if not blocks:
     fails.append("Table 3a header not found in manuscript"); print("  FAIL  Table 3a header not found")
@@ -346,20 +354,24 @@ else:
 
 # ---------------------------------------------------------------- (6) Round-9 integrity assertions
 print("\n" + "=" * 78); print("[6] ROUND-9 INTEGRITY ASSERTIONS"); print("=" * 78)
-# 6.1 Display-item self-consistency
-m = re.search(r"## Display items \((\d+) figures \+ (\d+) tables", txt)
-if m:
-    cf, ct = int(m.group(1)), int(m.group(2))
-    af = len(re.findall(r"^- \*\*Fig\. ", txt, flags=re.M))
-    at = len(re.findall(r"^- \*\*Table ", txt, flags=re.M))
-    if cf == af and ct == at:
-        oks.append(f"display-item header {cf}f+{ct}t matches enumerated {af}f+{at}t")
-        print(f"  OK    display-item header {cf}f+{ct}t matches enumerated {af}f+{at}t")
-    else:
-        fails.append(f"display-item mismatch: header {cf}f+{ct}t vs enumerated {af}f+{at}t")
-        print(f"  FAIL  display-item mismatch: header {cf}f+{ct}t vs enumerated {af}f+{at}t")
+# 6.1 Display items as separate uploads (PeerJ: no embedded figures/tables)
+pack = os.path.join(ROOT, "PeerJ_submission_v2.0.0")
+pack_figs = sorted(glob.glob(os.path.join(pack, "Figure *.png")))
+pack_tbls = sorted(glob.glob(os.path.join(pack, "Table *.docx")))
+fig_cited = {int(n) for n in re.findall(r"Fig\. ([1-9])", body)}
+tbl_cited = {int(n) for n in re.findall(r"Table ([1-9])", body)}
+if len(pack_figs) == 5 and fig_cited == set(range(1, 6)):
+    oks.append("5 figure files, Figures 1-5 all cited")
+    print("  OK    5 figure files; Figures 1-5 all cited")
 else:
-    fails.append("cannot parse display-item header"); print("  FAIL  cannot parse display-item header")
+    fails.append(f"figure count/citation mismatch: {len(pack_figs)} files, cited {sorted(fig_cited)}")
+    print(f"  FAIL  figure count/citation mismatch: {len(pack_figs)} files, cited {sorted(fig_cited)}")
+if len(pack_tbls) == 3 and tbl_cited == set(range(1, 4)):
+    oks.append("3 table files, Tables 1-3 all cited")
+    print("  OK    3 table files; Tables 1-3 all cited")
+else:
+    fails.append(f"table count/citation mismatch: {len(pack_tbls)} files, cited {sorted(tbl_cited)}")
+    print(f"  FAIL  table count/citation mismatch: {len(pack_tbls)} files, cited {sorted(tbl_cited)}")
 if "8-item cap" in txt:
     fails.append("'8-item cap' is a Scientific Reports fingerprint — remove (PLOS ONE has no such cap)")
     print("  FAIL  literal '8-item cap' present (Scientific Reports fingerprint)")
@@ -391,7 +403,8 @@ else:
     oks.append("title does not name the design (consistent with corrected STROBE)"); print("  OK    title does not name the design")
 
 # 6.4 Reference-count echo — compliance doc count must equal manuscript count
-nref_ms = len(re.findall(r"^\d+\. ", txt.split("\n## References")[1].split("\n## Acknowledgements")[0], flags=re.M))
+nref_ms = len([l for l in txt.split("\n## References")[1].split("\n## Figure legends")[0].split("\n")
+               if REF_ENTRY.match(l.strip())])
 cmp = open(COMPLIANCE, encoding="utf-8").read()
 mcc = re.search(r"(\d+)\s*references?", cmp, re.I)
 if mcc and int(mcc.group(1)) == nref_ms:
