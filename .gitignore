@@ -31,6 +31,9 @@ Thumbs.db
 .DS_Store
 desktop.ini
 *.swp
+# MS Word owner/lock files (~$Manuscript.docx).  Created whenever a docx is
+# open in Word; they must never be committed or uploaded to a journal.
+~$*
 
 # ---- keep (explicitly): results/, reports/, PROJECT_PLAN.md, README.md,
 # ---- CITATION.cff, LICENSE, scripts/*.py, tools/vina.exe, .workbuddy/memory/
