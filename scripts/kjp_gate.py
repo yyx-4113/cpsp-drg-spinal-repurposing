@@ -230,6 +230,40 @@ def main() -> int:
     total = len(figs) + len(caps)
     chk("PASS" if total <= 10 else "FAIL", "display item count (limit 10)", str(total))
 
+    # KJP wants the author names hidden in the figures too, not only in the
+    # text; a TIFF written by an imaging or plotting tool can carry them in its
+    # tags while looking anonymous on screen.
+    metatags = {315: "Artist", 305: "Software", 33432: "Copyright"}
+    tagged = []
+    for f in figs:
+        im = Image.open(os.path.join(PACK, f))
+        tags = getattr(im, "tag_v2", {}) or {}
+        leaked = [n for k, n in metatags.items() if k in tags]
+        if leaked:
+            tagged.append(f"{f}:{','.join(leaked)}")
+    chk("PASS" if not tagged else "FAIL", "figure metadata carries no author",
+        str(tagged) if tagged else "no Artist/Software/Copyright tags")
+
+    # ---- copyright transfer agreement ------------------------------------
+    cta = os.path.join(PACK, "Copyright Transfer Agreement.docx")
+    if os.path.exists(cta):
+        cd = Document(cta)
+        ct = [p.text.strip() for p in cd.paragraphs]
+        cfull = "\n".join(ct)
+        title_text = next((p.text.strip() for p in doc.paragraphs if p.text.strip()), "")
+        title_ok = title_text in cfull
+        author_ok = "Yongxin Yang" in cfull
+        blank_sig = True
+        for i, t in enumerate(ct):
+            if t == "Signature:" and i + 1 < len(ct) and ct[i + 1].strip():
+                blank_sig = False
+        chk("PASS" if title_ok and author_ok else "FAIL", "copyright form pre-filled",
+            f"title={title_ok} author={author_ok}")
+        chk("PASS" if blank_sig else "WARN", "copyright signature left for hand signing",
+            "blank" if blank_sig else "already filled - verify it is the author's own")
+    else:
+        chk("FAIL", "copyright form", "absent - KJP requires a signed transfer agreement")
+
     # ---- archived supplement ---------------------------------------------
     # KJP has no "supplemental file" category, so the supporting tables live in
     # the Zenodo archive and are cited by DOI.  A pointer to "Table Sx" is only

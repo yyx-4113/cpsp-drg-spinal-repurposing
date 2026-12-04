@@ -218,3 +218,53 @@ Meta-analysis 模板、Title Page 模板、Author Check List、Copyright Transfe
 以后任何重建只要把省份/单位写回正稿即 FAIL。
 
 复验：`kjp_gate.py` 39/39（0 FAIL / 0 WARN）、`kjp_number_check.py` 15/15；正稿 7,851 词（余量 149）。
+
+---
+
+## 10. 投稿日操作单（2026-12-04 20:15 实测复核）
+
+### 10.1 入口（本轮重新实测，三个 URL 均 HTTP 200）
+
+| 用途 | URL | 实测证据 |
+|---|---|---|
+| 投稿系统总入口 | `https://www.epain.org/submission/` | 返回 81 字节，仅 `location.href='Login.html'` 跳转 |
+| **登录页（可直接存为书签）** | `https://www.epain.org/submission/Login.html` | 8,423 字节，`<title>` = **The Korean Journal of Pain** |
+| **注册第一步** | `https://www.epain.org/submission/Source/Member/Step1.html` | 13,699 字节，同刊名，含 Create Account 表单 |
+
+平台：韩国 **Inforang**（非 EM / ScholarOne / M2PI）。作者后台 `Main.html` 未登录 302 到 `Login.html?retUrl=…`，
+**投稿向导字段须注册后才可见**。
+
+### 10.2 注册表单（Step1 实测字段名）
+
+系统共三屏。第一屏字段与建议填法：
+
+| 字段 | HTML name | 建议值 |
+|---|---|---|
+| Prefix | （下拉） | **`Others.`** —— 下拉只有 MD. / PhD. / Professor. / Others.，作者为本科学历，**不得选 MD 或 PhD** |
+| First Name \* | `user_FstEname` | `Yongxin` |
+| Middle Name | `user_MidEname` | 留空 |
+| Last Name \* | `user_LstEname` | `Yang` |
+| Primary E-Mail \* + Retype \* | `user_Email` / `user_Email_Chk` | `960856791@qq.com` |
+| Secondary E-Mail + Retype | `user_Email_Snd` / `user_Email_Snd_Chk` | 留空 |
+| Research Field \* | （下拉） | 首选 **`Meta-analysis`**；次选 `Neuropathic pain` / `Big data` / `Precision medicine` |
+
+（带 \* 为必填。第二屏 Address、第三屏 User ID / Password。）
+
+### 10.3 投稿包文件（7 → 8 件）
+
+| 文件 | 上传类别 | 状态 |
+|---|---|---|
+| `Manuscript.docx` | Manuscript | 盲审版；4 表内嵌各起一页；7,851 词 |
+| `Title Page.docx` | Title Page / 单独文件 | 7 个模板字段齐全 |
+| `Fig. 1–5.tif` | Figure 1…5（逐个） | 350 dpi，宽 2,208–2,834 px，无作者元数据 |
+| `Copyright Transfer Agreement.docx` | Copyright form | **本轮新增**：题名与作者已填，**签名与日期留空待手签** |
+
+表格不单独上传（KJP 要求表在正稿内）。无需 cover letter（Instructions 未要求）；`Author_Check_List.docx` 是写作规范清单而非需签署表单，无需上传。
+
+### 10.4 上传承诺与提交前最后一眼
+
+1. 版权表打印 → 手签 → 扫描为 PDF（或系统允许 DOCX 时直接传未签版并在签署后补传）。**签名只能你本人签，我不代签。**
+2. 正文 `Fujian` 计数 = 0、文档属性 author = `KJP blinded manuscript`，盲审面无作者信息。
+3. 门禁终态：`kjp_gate.py` **42/42**（本轮新增图片元数据、版权表两项）、`kjp_number_check.py` **15/15**。
+
+> 重建顺序（如需重打包）：`build_kjp_pack.py` → `fill_kjp_copyright.py`。前者只清理旧的 `Table N.docx`，不会删版权表。
