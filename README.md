@@ -238,14 +238,14 @@ All input data are public and are re-downloaded by the scripts in `scripts/` fro
 repositories (NCBI GEO; ChEMBL; RCSB PDB; Drug Repurposing Hub). No primary data were generated.
 
 Code, derived tables and figures are deposited at
-`https://github.com/yyx-4113/cpsp-drg-spinal-repurposing` (version v1.8.0; a versioned, citable archive is
-available under the GitHub release tag v1.8.0).
+`https://github.com/yyx-4113/cpsp-drg-spinal-repurposing` (version v1.9.0; a versioned, citable archive is
+available under the GitHub release tag v1.9.0).
 
 ---
 
 ## 8. Citation
 
-See [`CITATION.cff`](CITATION.cff). Please cite the article and the repository (version v1.8.0); no repository DOI is minted — the citable version is the GitHub release tag.
+See [`CITATION.cff`](CITATION.cff). Please cite the article and the repository (version v1.9.0). A Zenodo deposit of the reproducibility package is archived under the concept DOI [10.5281/zenodo.23031998](https://doi.org/10.5281/zenodo.23031998) (the archived snapshot corresponds to release v1.8.0; result tables and figures are unchanged in v1.9.0), alongside the GitHub release tag.
 
 ## 9. License
 

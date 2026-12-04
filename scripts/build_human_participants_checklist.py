@@ -6,7 +6,7 @@ This is a secondary reanalysis of public, de-identified GEO data; the single
 human dataset is GSE158825. Answers map exactly to the three items on the
 official 2026 PLOS checklist PDF.
 
-Output: PLOS_ONE_submission_v1.8.0/Human_Participants_Research_Checklist.docx
+Output: PLOS_ONE_submission_v1.9.0/Human_Participants_Research_Checklist.docx
 """
 import os
 from docx import Document
@@ -14,7 +14,7 @@ from docx.shared import Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 REP = os.path.join(os.path.dirname(__file__), "..", "reports", "MVP_PLOSONE_submission.md")
-DST_DIR = os.path.join(os.path.dirname(__file__), "..", "PLOS_ONE_submission_v1.8.0")
+DST_DIR = os.path.join(os.path.dirname(__file__), "..", "PLOS_ONE_submission_v1.9.0")
 OUT = os.path.join(DST_DIR, "Human_Participants_Research_Checklist.docx")
 
 # Confirm the exact Methods line that reports data-access date + no identifying info.

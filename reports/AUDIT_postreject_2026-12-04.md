@@ -1,0 +1,106 @@
+# 政策拒稿后自查备忘（PONE-D-26-48972）
+
+日期：2026-12-04　范围：仅核验"可实测"的项。拒稿信原文与 R2 报告未在项目内，因而**不构成**对"四处数字不一致已修复"的核验。
+
+## A. 已验证为真实状态（可复现命令见括号）
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| GitHub 仓库公开可访问 | 是 | API `repos/yyx-4113/cpsp-drg-spinal-repurposing` → HTTP 200，`private: false`，`pushed_at 2026-09-29` |
+| 远端存在 tag v1.8.0 | 是 | `/tags` 返回 v1.0.0–v1.8.0 九枚 |
+| MANIFEST 是否被 git 跟踪 | 是（历史问题已修） | `git ls-files --error-unmatch MANIFEST.sha256` 命中 |
+| DA 声明点名的 7 个产物是否在 tag v1.8.0 内 | 全部命中 | `git ls-tree -r v1.8.0` 逐条匹配 `META_bulkonly_*`、`P6_target_plausibility.json`、三份 `_R4_*` |
+| Zenodo concept DOI 是否登记 | 是 | `curl -I https://doi.org/10.5281/zenodo.23031998` → 302 → zenodo.org |
+| AI 使用是否披露 | 已披露（正文 + 信） | 正文 L177 指名 Claude、限定用于起草与语言润色、声明科学内容归作者、AI 不满足作者资格；cover letter L15 复述 |
+| 参考文献 DOI 可解析 | 41/41 无 404 | doi.org 批量解析：17 个 2xx，其余 302/307/403（出版商反爬），仅 1 个 000 为网络超时 |
+| 图件是否疑似复用/拼接 | 5 张互不相同 | 三处副本 md5 完全一致且彼此不同 |
+| de-AI 改写是否产生"tortured phrases" | 风险低 | `scripts/deai_polish.py` 仅做破折号→逗号、additionally→also、Notably 删、pivotal→decisive；无同义替换式重写 |
+| docx 内嵌图 | 5 张 | `inline_shapes == 5`，5 表 169 段 |
+
+## B. 两条真实问题（非假设）
+
+### B1（高优先）Cover letter 的"预注册"声明不被仓库支持，且被仓库反证
+
+- 声明位置：`reports/MVP_PLOSONE_cover_letter.md:11` — "(i) The analysis was pre-specified and registered in the public repository before reporting … before any enrichment was computed"。
+- 实测：仓库 `created_at 2026-09-19T07:55Z`；首个提交 `34b516f`（2026-09-19 14:19）一次性入库 **185 files / 473,333 insertions**，含全部 `scripts/p6_*` 与结果；全库共 21 次提交，无任何"先定义标准、后跑计算"的时间序列。
+- 结论：该声明在仓库层面**不可证实且方向相反**（分析在前、仓库在后）。正文未作同等表述（L122 仅 "on our own pre-specified criteria"），故这是 cover letter 独有的越界声明。
+- 处理：改投前必须删去 "registered in the public repository before reporting"，改为可证事实（如"selection criteria stated in the manuscript prior to result inspection"）。
+
+### B2（低危）提交正文 ≠ 公开仓库 v1.8.0 的正文
+
+- `git status -sb` → `main...origin/main [ahead 3]`：未推送 `ea5a51b`（全稿 de-AI 改写）、`a49006b`（投稿包组装）、`b8b2b72`（技术检查补件）。
+- 后果：PLOS 收到的 Manuscript 正文与公开 tag 内 `reports/MVP_PLOSONE_submission.md` 措辞不同（数字一致）。任何"稿件与归档逐字对应"的比对都会失配。
+- 处理：push 三个提交；决定是否打 v1.9.0 并在 README/CITATION 标注提交正文对应版本。
+
+## C. 仍未能核验（诚实边界）
+
+1. Zenodo record 23031999 的 22 个分卷是否齐全：本机 `zenodo.org` 全部 HTTP 000（不可达），仅 doi.org 302 可通。**须由作者在浏览器打开记录页确认**。
+2. R2 报告点名的"四处不一致"具体所指：报告不在项目内，无法逐条对照。当前正文虽过一致性闸门，但"与自建闸门自洽"不等于"与审稿人所指吻合"。
+3. 与其他并行稿件的文本重叠：未做跨项目比对。
+
+## D. 结论
+
+- 政策条款中最常见的三类（可用性声明与仓库不符、AI 未披露、引用不可解析）在本稿**均不成立**。
+- 本稿真实存在的声明风险是 B1：一句无法自证的"预注册"。它不属于造假，但属于"声明与产物不符"，且在申诉信中复用会放大风险。
+- 发澄清信的前置条件：先取得拒稿信全文与 R2 报告；仅在"自身确有需主动交代的违规"或"编辑部存在事实性错误"两种情形下才发，且不得复述 B1 类不可证声明。
+
+---
+
+## E. R1/R2 逐条对账（2026-12-04，取得决定信与两份审稿意见后）
+
+决定信署名 Alejandro Torrado Pacheco（Associate Editor, PLOS Editorial Office），正文为 PLOS 出版伦理模板措辞；R1 四项全 Yes，R2 第 1/2 项为 Partly/No。故决定并非基于学术评价，但 R2 第 5 条点名的"内部一致性"与我们的自查重叠。
+
+### E1. 仍未解决（2 处，均为 R2 第 5 条点名项）
+
+**(1) LASSO 惩罚规则自相矛盾 —— R2 第 5 条 "LASSO penalty selection"，未修**
+- 正文 Results：「The Top-800 univariate pre-screen and the LASSO penalty (**λ.1se**) were estimated once on all 72 libraries and held fixed across the 200 resamples」
+- 正文 Methods：「three feature selectors: LASSO (**λ.min**, bootstrap B=100)」
+- 代码事实：`scripts/p3_ml.py:98` 主选择用 `C_min`（λ.min），`nz_1se` 仅计数、不入 hub 集；`scripts/p3_hub_bootstrap.py:65,85` 明写 "fixed C_min from full data"、`lasso_nonzero(Xbs,yb,C_min)`。
+- 判定：**Methods 与代码一致，Results 那句错**。R2 指出的差异不但没修，反而在 v1.8.0 里保留并新增一处矛盾。
+
+**(2) 摘要把全基因 I² 中位数错挂到 core/508 上 —— R2 第 5 条 "statistical parameters"，未修**
+- 摘要与 Author Summary：「only 508 (18.5%) persisted under random effects (**median I² 41.8%**)」
+- 复算：全 16,552 基因中位 I² = 41.77；**core 2,750 = 47.95；508 集 = 0.0**
+- Methods 写对了：「median I² = 41.8% across all genes」。错只在摘要的归属。
+
+### E2. 已实质解决（11 项）
+R1-1 异质性策略（DL 随机效应 + collapse 91.0% + bulk-only 63.2% + within-animal 权重披露）；R1-2 双法共识（508 存留明示，结论收敛到 2 个 resampling-stable 基因）；R1-3 配对/重复测量（14 鼠 28 库、SE 高估 11.4%）；R1-4 AUC=1.000 泄漏（out-of-fold 重选 + degenerate CI + EPV 0.15）；R1-5 仅 2/35 稳定（明写 candidate-level）；R1-7 空间基线口径（"no injury-arm spatial data available… constitutive baseline anatomical assignment"）；R1-8 CPSP 越界（标题/摘要已降级）；R1-10 miRNA 阴性解读（p=0.51 明写 underpowered）；R1m-2 术语（DRG–spinal 仅 1 处，无混用）；R2-1 立论与模型错配（同 R1-8）；R2-3 ML 可靠性（同 R1-4）。
+
+### E3. 部分解决（6 项）
+R1-6 / R2-4 组成 vs 细胞特异：Discussion 明写，**deconvolution 未做**；R1-9 对接方法学：结构选择与 exhaustiveness-1 保真度已交代并有 ChEMBL 反向对照，**无 re-docking/RMSD 位点复现**；R1m-1 摘要简化：已改非结构化 267 词，但含 65 处数字，仍偏方法密度；R1m-4 图注：Fig 2/3 有 n，**Fig 4 无样本量**、Fig 5 无化合物/靶点数；R1m-6 英文润色：仅做 de-AI 表层替换；R2-2 固定效应优先：Methods 给了论证，但**主分析仍是 FE，RE 仅敏感性**，未按"substantial reconsideration"换主模型。
+
+### E4. R2 第 5 条四项的分项结论
+- bulk-only 回收数：**已修**（core 2,512；overlap 1,737/2,750=63.2%；1,322 pure 4/4 + 415 K=3；relaxed 89.2%，均自洽）
+- 实验分组描述：**已修**（GSE278227 28 库/14 鼠；GSE212311 n=6；GSE241361 n=9，抽查无矛盾）
+- LASSO 惩罚选择：**未修**（见 E1-1）
+- 统计参数：**未修**（见 E1-2）
+
+### E5. 结论修正
+前期备忘 D 节"三类常见触发点均不成立"仍成立；但**不能**再说"审稿意见已全部闭环"。R2 第 5 条四项中两项仍错，且其中之一是 R2 已经明确点名过、属于"未按意见修改"而非"新发现"。若改投他刊，这两处会把这句审稿意见从"数字是否一致"升级为编辑层面的"数据可靠性"判断。
+
+---
+
+## F. 已落实的修改（2026-12-04，经用户确认后执行）
+
+共 6 处文本改动（4 处正文 + 2 处投稿信），未触碰任何数字结论、未改主分析模型。
+
+| # | 文件 | 改动 | 依据 |
+|---|---|---|---|
+| 1 | `MVP_PLOSONE_submission.md` 摘要 | `persisted under random effects (median I² 41.8%)` → `(core median I² 48.0%; whole-gene median 41.8%)` | core 2,750 复算 47.95；全基因 41.77 |
+| 2 | 同文件 Author Summary | `…to 508 genes, median I² = 41.8%)` → `…; core median I² = 48.0%, whole-gene median 41.8%)` | 同上 |
+| 3 | 同文件 Results | `LASSO penalty (λ.1se) were estimated once` → `(λ.min)` | `p3_ml.py:98`、`p3_hub_bootstrap.py:65/85` 均用 C_min |
+| 4 | 同文件 Fig. 4 图注 | GSE328175 后补 `23,191 Sham / 31,121 SNI nuclei across 6 samples` | 正文原已载明，仅图注缺 |
+| 5 | `MVP_PLOSONE_cover_letter.md` 首段 | `benchmark for the CPSP DRG–spinal axis` → `nerve-injury-associated DRG–spinal axis, the preclinical model system most often used to study CPSP` | 与标题/摘要口径统一 |
+| 6 | 同文件 Why-PLOS 段 (i) | 删 `pre-specified and registered in the public repository before reporting`，改为"设计写于已发布代码中、可对照代码核查" | 仓库 2026-09-19 建、首提交一次入库，无法支持注册声明 |
+
+保留项（有意不改）：
+- Results 中 `λ.1se = 1 gene` 一句保留 —— 它报告的是 1se 变体的敏感性结果，与 λ.min 主选择不矛盾，且反证"hub 不能依赖单一线性模型"。
+- "prospectively specified" 未改：它描述分析次序，不主张公共注册，与 B1 不同类；若后续要更保守可统一改写，但会牵动 6 处措辞与闸门断言。
+
+重建与验证：
+- `python scripts/build_sr_submission_pack.py` → 重出 Manuscript.docx / Cover_Letter.docx，已同步 `PLOS_ONE_submission_v1.8.0/`
+- 四道闸门：p7 70/0、gate_consistency 57/0、verify_sr_docx 47/0、gate_word ALL PASS
+- docx 文本层逐条验证 6 处 HIT，3 处旧串 MISS（确认删除），inline_shapes = 5，图 350.012 DPI
+
+遗留（需单独决定）：
+- 源码已晚于 tag v1.8.0，但正文 Data availability 仍写 "released as version v1.8.0" → 现有 B2 未消除。建议打 v1.9.0 并 push 全部积压提交（本地 main 领先 origin/main 3 个提交，现再加本次改动）。

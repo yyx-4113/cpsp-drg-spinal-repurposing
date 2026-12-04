@@ -1,4 +1,4 @@
-# PLOS ONE 投稿包 · v1.8.0（2026-09-30 整理）
+# PLOS ONE 投稿包 · v1.9.0（2026-12-04 更新）
 
 > 本文件夹为**投往 PLOS ONE 的最终上传文件集合**。所有稿件已通过四级一致性闸门（见末尾）。
 > 与 `submission_pack/` 中的 Scientific Reports 旧清单（SUBMISSION_MANIFEST.md / Reporting_Summary.md）**无关、请勿混用**——那两份已标注 SUPERSEDED，不投 PLOS ONE。
@@ -39,7 +39,7 @@
 - **单位**：The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine, Fuzhou, Fujian 350003, China.
 - **文章类型**：Article（original research）。
 - **Author Summary**：主稿已含（PLOS ONE 强制）。
-- **数据可用性**：主稿 Data Availability 已回填 **Zenodo concept DOI 10.5281/zenodo.23031998**（可复现包 record 23031999，v1.8.0，已发表，非 "available on request"）。
+- **数据可用性**：主稿 Data Availability 已回填 **Zenodo concept DOI 10.5281/zenodo.23031998**（可复现包 record 23031999，已发表；归档快照与 v1.9.0 的结果表/图逐字节一致，仅稿件措辞与两处参数标签不同；非 "available on request"）。
 - **基金/课题号**：**无**。本稿为福建省自然科学基金（FJNSF）在申项目的"前期研究基础"，无课题号；利益声明按此措辞填写（ADRA2A 列为候选靶但并未资助/影响本研究）。
 - **AI 使用披露**：主稿 Methods 已含；EM 若有 AI 申报项须勾选并保持一致。
 - **伦理**：再分析公共 GEO 数据，未产生新人体/动物数据；原研究 IRB/IACUC 已获批，本分析无需额外审批（主稿 Methods "Ethics oversight" 已述）。
@@ -86,5 +86,6 @@
 
 ---
 
-*版本 v1.8.0；可复现包 Zenodo record 23031999（concept DOI 10.5281/zenodo.23031998）。源稿件 `reports/MVP_PLOSONE_submission.md` 经 `scripts/build_sr_submission_pack.py` 重建为 `Manuscript.docx`。*
+*版本 v1.9.0；可复现包 Zenodo record 23031999（concept DOI 10.5281/zenodo.23031998）。源稿件 `reports/MVP_PLOSONE_submission.md` 经 `scripts/build_sr_submission_pack.py` 重建为 `Manuscript.docx`。*
 *2026-10-01 更新（PLOS 技术检查退回 PONE-D-26-48972）：① 主稿 Methods 伦理段补"数据于 2026-09 从 NCBI GEO 获取 + 作者未接触可识别个体信息"两句（仅文本，无数字改动）；② 重建 docx，四级闸门复跑仍全绿；③ 新增填写好的 `Human_Participants_Research_Checklist.docx`（按 2026 版三条作答），作为 EM "Other" 文件上传。*
+*2026-12-04 更新（v1.9.0）：① 摘要/Author Summary 的 I² 归属改正为 core 48.0%／全基因 41.8%；② Results 的 LASSO 惩罚标注由 λ.1se 改为 λ.min（与 Methods 及 `p3_ml.py` 一致）；③ Fig. 4 图注补 GSE328175 细胞数；④ 投稿信删"预注册"表述、首段 CPSP 改 nerve-injury 口径。四项均未改动任何结果数字。*

@@ -67,8 +67,16 @@ for _ln in _cff_txt.splitlines():
     if _ln.startswith("version:"):
         EXPECTED_VERSION = _ln.split(":", 1)[1].strip().strip('"')
         break
-STALE_TOKENS = [f"v1.{i}.0" for i in range(0, 7) if f"v1.{i}.0" != EXPECTED_VERSION] + \
-               ["4,055", "4055", "54.3", "91.4", "MANIFEST.sha256"]
+# Derive the stale-version list from the authoritative CITATION.cff version rather than
+# hardcoding the range: at v1.9.0 every v1.0.0-v1.8.0 token in the manuscript is stale.
+_ver = re.match(r"v(\d+)\.(\d+)\.(\d+)$", EXPECTED_VERSION.strip())
+if _ver:
+    _maj, _min = int(_ver.group(1)), int(_ver.group(2))
+    _stale_versions = [f"v{_maj}.{k}.0" for k in range(0, _min)]
+else:
+    _stale_versions = []
+    warns.append(f"cannot parse EXPECTED_VERSION '{EXPECTED_VERSION}' — stale-version scan skipped")
+STALE_TOKENS = _stale_versions + ["4,055", "4055", "54.3", "91.4", "MANIFEST.sha256"]
 for t in STALE_TOKENS:
     if t in txt:
         fails.append(f"STALE token '{t}' still present in manuscript"); print(f"  FAIL  STALE '{t}' present")
