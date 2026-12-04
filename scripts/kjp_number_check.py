@@ -76,7 +76,11 @@ def matches(value: float, pool: list[float], rel: float = 0.02) -> bool:
 
 
 def main() -> int:
-    md = open(MS, encoding="utf-8").read()
+    # A second path can be passed to re-derive the same numbers from another
+    # edition of the manuscript (the BMC conversion), so the check proves the
+    # conversion preserved every value rather than just re-reading its own copy.
+    src = sys.argv[1] if len(sys.argv) > 1 else MS
+    md = open(src, encoding="utf-8").read()
     pool = manuscript_numbers(md)
     checks: list[tuple[str, bool, str]] = []
 
