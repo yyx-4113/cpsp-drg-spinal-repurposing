@@ -38,7 +38,9 @@ Conserved nerve-injury-associated transcriptional response of the dorsal root ga
 见 `Manuscript.docx` 的 Abstract 段（271 词 / 2,025 字符，限 500 词 / 3,000 字符）。
 
 **Keywords**
-chronic postsurgical pain; dorsal root ganglion; spinal cord; transcriptome meta-analysis; drug repurposing; single-cell transcriptomics; spatial transcriptomics; negative results
+dorsal root ganglion; nerve injury; chronic postsurgical pain; neuroinflammation; transcriptome meta-analysis; single-cell and spatial transcriptomics; drug repurposing; negative results
+
+（备选第 9 个：`spinal cord`。若标题保留 spinal-cord localisation，或不改短标题，建议加上；改成短标题后靠这个词保住该发现的检索入口。**刻意不加 `neuropathic pain`**：全文口径是 nerve-injury-associated，SNI 只是模型之一，用该词等于把模型当疾病，正是上一轮被挑的口径问题。）
 
 **Funding Statement**
 The author received no financial support for this work. This manuscript reports completed in-silico analyses conducted as preliminary foundation for a pending Fujian Natural Science Foundation grant application; the grant did not fund and did not influence the present analyses, results, or conclusions.
@@ -147,6 +149,14 @@ presubmit_audit **FAIL=0 / WARN=1**（WARN 即上表所述 Tables S1-S7 合并�
 
 **登录**：用已有 PeerJ 账号；若无则在同一登录页注册。建议注册/登录邮箱与稿件 cover page 一致
 （960856791@qq.com），并在账号里绑定 ORCID `0009-0004-9698-6552`。
+
+**流程里还有三项要现场准备（非文件类）**：
+1. **Subject areas**：从 PeerJ 自带的学科分类里勾选。这一项决定稿件被派给哪位 Academic Editor，
+   对命运的影响**大于关键词**，需在表单里看清标签再选（本文件不列标签名——我不会凭记忆报 PeerJ 的
+   分类表，那正是"未核实就填数字"的同一类错误）。
+2. **推荐 Academic Editors**：据投稿经验帖至少 2 名（官方指南未载明数量，以表单为准）。
+3. **推荐审稿人**：同帖称至少 2 名（同上，以表单为准）。这两位应是能读懂 bulk meta + 分子对接的人，
+   建议一为疼痛/DRG 神经生物学方向、一为计算/生物信息方向，避开近 5 年合作者。
 
 **上传顺序（一个文件一个槽位，共 12 个文件）**：
 
