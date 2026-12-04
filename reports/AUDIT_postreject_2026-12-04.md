@@ -104,3 +104,15 @@ R1-6 / R2-4 组成 vs 细胞特异：Discussion 明写，**deconvolution 未做*
 
 遗留（需单独决定）：
 - 源码已晚于 tag v1.8.0，但正文 Data availability 仍写 "released as version v1.8.0" → 现有 B2 未消除。建议打 v1.9.0 并 push 全部积压提交（本地 main 领先 origin/main 3 个提交，现再加本次改动）。
+
+---
+
+## G. v1.9.0 发布（2026-12-04）
+
+- 提交 `fb14c54`（24 文件），tag **v1.9.0**（annotated，`bf51421`）；远端 `refs/heads/main` 与 `refs/tags/v1.9.0^{}` 均 = `fb14c54`，GitHub API 可见 tag 列表首位为 v1.9.0。v1.8.0 及更早 tag 保留。
+- 版本号同步位置：稿件 Data Availability（2 处）、cover letter（2 处）、`CITATION.cff`（version + message）、`README.md`（2 处 + 引用段）、`.zenodo.json`、投稿包目录（`git mv` 为 `PLOS_ONE_submission_v1.9.0/`，git 识别为 rename）、`README_SUBMISSION.md`。
+- **DA 声明改为显式对应关系**：Zenodo 归档快照与 v1.9.0 的 result tables/figures 逐字节一致，差异仅在稿件措辞与两处参数标签；同时删除原 "immutable version tag" 措辞（该 tag 曾被重打，不宜再称 immutable）。
+- 顺带修正 README 的一处自相矛盾：正文原写 "no repository DOI is minted"，而同文件第 3 行有 Zenodo DOI badge → 改为引用 concept DOI。
+- 闸门硬化：`p7_consistency_gate.py` 的 STALE_TOKENS 原为硬编码 `range(0,7)`，改为从 `CITATION.cff` 的 version 解析次版本号生成 → v1.7.0/v1.8.0 现被纳入 stale 扫描，check 数 70→72。这是"期望值派生自权威产物、禁止硬编码"的落实。
+- 终态四闸门：p7 **72/0**、gate_consistency **57/0**、verify_sr_docx **47/0**、gate_word **ALL PASS**；docx 文本层 v1.9.0 ×3（MS）/×2（CL）、v1.8.0 ×0、inline_shapes 5、图 350 DPI。
+- 结果文件零改动：`git diff --stat v1.8.0 -- results/tables results/figures` 为空。
