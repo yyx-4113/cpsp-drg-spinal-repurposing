@@ -1,0 +1,216 @@
+# -*- coding: utf-8 -*-
+"""Pre-submission gate for the Korean Journal of Pain pack.
+
+Each check prints PASS / FAIL / WARN.  Expectations are derived from the
+artefacts (the .docx, the .md, the .tif files) rather than hard-coded, so a
+rebuild cannot be "passed" by a stale expected string.
+
+A FAIL here is not a build error - the pack builds fine.  It means the pack
+does not yet satisfy a documented KJP requirement, and the fix is an author
+decision (e.g. cutting 4,000 words), not a script change.
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+from docx import Document
+from docx.shared import Cm
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PACK = os.path.join(ROOT, "KJP_submission_v0.1")
+MS = os.path.join(PACK, "Manuscript.docx")
+MD = os.path.join(ROOT, "reports", "MVP_KJP_submission.md")
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+results: list[tuple[str, str, str]] = []
+
+
+def chk(status: str, name: str, detail: str = "") -> None:
+    results.append((status, name, detail))
+
+
+def words(s: str) -> int:
+    return len(re.findall(r"\b[\w'’\-]+\b", s))
+
+
+def main() -> int:
+    doc = Document(MS)
+    sec = doc.sections[0]
+    md = open(MD, encoding="utf-8").read()
+
+    # ---- page geometry ----------------------------------------------------
+    w, h = sec.page_width.cm, sec.page_height.cm
+    letter = abs(w - 21.59) < 0.1 and abs(h - 27.94) < 0.1
+    a4 = abs(w - 21.0) < 0.1 and abs(h - 29.7) < 0.1
+    chk("PASS" if (letter or a4) else "FAIL", "page size",
+        f"{w:.2f} x {h:.2f} cm ({'US Letter' if letter else 'A4' if a4 else 'other'})")
+
+    for side, val, target in (("left", sec.left_margin.cm, 2.0), ("right", sec.right_margin.cm, 2.0),
+                              ("top", sec.top_margin.cm, 3.0), ("bottom", sec.bottom_margin.cm, 3.0)):
+        chk("PASS" if abs(val - target) < 0.15 else "FAIL", f"margin {side}",
+            f"{val:.2f} cm (target {target})")
+
+    # ---- typography -------------------------------------------------------
+    normal = doc.styles["Normal"]
+    chk("PASS" if normal.font.name == "Times New Roman" else "WARN", "body font",
+        str(normal.font.name))
+    size = normal.font.size.pt
+    chk("PASS" if size >= 10 else "FAIL", "font size", f"{size} pt (KJP: >=10)")
+    ls = normal.paragraph_format.line_spacing
+    chk("PASS" if ls and abs(float(ls) - 2.0) < 0.01 else "FAIL", "double spacing", str(ls))
+
+    # ---- line numbers / page numbers -------------------------------------
+    ln = sec._sectPr.findall(f"{W}lnNumType")
+    chk("PASS" if ln else "FAIL", "line numbers", f"{len(ln)} lnNumType element(s)")
+    footer_xml = sec.footer.paragraphs[0]._p.xml if sec.footer.paragraphs else ""
+    chk("PASS" if "PAGE" in footer_xml else "FAIL", "page number field",
+        "PAGE field in footer" if "PAGE" in footer_xml else "absent")
+
+    # ---- section order ----------------------------------------------------
+    want = ["Abstract", "Introduction", "Materials and Methods", "Results",
+            "Discussion", "Acknowledgments", "References", "Figure legends"]
+    found = []
+    for p in doc.paragraphs:
+        t = p.text.strip()
+        if t in want and p.paragraph_format.page_break_before:
+            found.append(t)
+    chk("PASS" if found == want else "FAIL", "section order",
+        " -> ".join(found) if found else "none with page break")
+    missing = [x for x in want if x not in found]
+    if missing:
+        chk("FAIL", "missing sections", ", ".join(missing))
+
+    # ---- title page -------------------------------------------------------
+    body = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
+    running = [b for b in body if b.startswith("Running title.")]
+    if running:
+        rt = running[0].split(".", 1)[1].strip()
+        chk("PASS" if len(rt) <= 45 else "FAIL", "running title length",
+            f"{len(rt)} chars (limit 45)")
+    else:
+        chk("FAIL", "running title", "absent")
+
+    corr = [b for b in body if b.startswith("Corresponding author.")]
+    if corr:
+        has_orcid = "ORCID" in corr[0]
+        has_mail = "@" in corr[0]
+        chk("PASS" if has_orcid and has_mail else "FAIL", "corresponding author block",
+            f"ORCID={has_orcid} email={has_mail}")
+        chk("FAIL" if "<<TODO" in corr[0] else "PASS", "no unfilled placeholder",
+            "phone number still <<TODO-PHONE>>" if "<<TODO" in corr[0] else "clean")
+    else:
+        chk("FAIL", "corresponding author block", "absent")
+
+    # ---- abstract ---------------------------------------------------------
+    try:
+        a_i = next(i for i, b in enumerate(body) if b == "Abstract")
+        i_i = next(i for i, b in enumerate(body) if b == "Introduction")
+    except StopIteration:
+        a_i = i_i = 0
+    abstract = " ".join(body[a_i + 1:i_i])
+    aw = words(abstract)
+    chk("PASS" if aw <= 250 else "FAIL", "abstract word count", f"{aw} (limit 250)")
+    subs = [s for s in ("Background:", "Methods:", "Results:", "Conclusions:")
+            if s in abstract]
+    chk("PASS" if len(subs) == 4 else "FAIL", "abstract subtitles",
+        f"{len(subs)}/4: {', '.join(s.rstrip(':') for s in subs)}")
+    chk("PASS" if "[" not in abstract else "FAIL", "abstract has no citations",
+        "no brackets" if "[" not in abstract else "contains a citation marker")
+
+    kw = [b for b in body if b.startswith("Key Words:")]
+    if kw:
+        terms = [t.strip() for t in kw[0].split(":", 1)[1].split(";") if t.strip()]
+        chk("PASS" if len(terms) >= 6 else "FAIL", "key word count",
+            f"{len(terms)} terms (KJP: >=6)")
+        chk("PASS" if terms[-1].endswith(".") else "FAIL", "key words end with period",
+            repr(terms[-1][-1]))
+    else:
+        chk("FAIL", "key words", "absent")
+
+    # ---- references and citations ----------------------------------------
+    ref_sec = md.split("## References", 1)[1] if "## References" in md else ""
+    nums = [int(m.group(1)) for m in re.finditer(r"^(\d+)\.\s", ref_sec, re.M)]
+    chk("PASS" if nums == list(range(1, len(nums) + 1)) else "FAIL",
+        "reference numbering", f"{len(nums)} refs, consecutive={nums == list(range(1, len(nums)+1))}")
+    chk("PASS" if len(nums) <= 150 else "FAIL", "reference count (meta-analysis limit 150)",
+        str(len(nums)))
+
+    cited = set()
+    for m in re.finditer(r"\[(\d+(?:,\d+)*)\]", md.split("## References")[0]):
+        cited.update(int(x) for x in m.group(1).split(","))
+    chk("PASS" if cited and max(cited) <= len(nums) else "FAIL", "citation numbers in range",
+        f"max cited {max(cited) if cited else 0} vs {len(nums)} refs")
+    uncited = sorted(set(nums) - cited)
+    chk("PASS" if not uncited else "FAIL", "every reference cited", str(uncited[:10]))
+
+    ref_style = sum(1 for line in ref_sec.split("\n")
+                    if re.match(r"^\d+\.\s", line.strip()) and re.search(r"\d{4}; \d+:", line))
+    chk("PASS" if ref_style == len(nums) else "WARN", "reference style (year; volume: pages)",
+        f"{ref_style}/{len(nums)} in KJP form")
+
+    # ---- residue of the previous venue -----------------------------------
+    residue = {k: md.count(k) for k in
+               ("Supporting Information", "Supplementary", "PLOS", "PeerJ", "Fig. S", "Data S1")
+               if md.count(k)}
+    chk("PASS" if not residue else "FAIL", "no previous-venue residue", str(residue or "none"))
+
+    # ---- word limit -------------------------------------------------------
+    main_txt = []
+    grab = False
+    for b in body:
+        if b == "Introduction":
+            grab = True
+            continue
+        if b in ("Acknowledgments", "References", "Figure legends"):
+            grab = False
+        if grab:
+            main_txt.append(b)
+    mw = words(" ".join(main_txt))
+    chk("PASS" if mw <= 8000 else "FAIL", "main text word limit (meta-analysis 8000)",
+        f"{mw} words ({mw - 8000:+d} over)")
+
+    # ---- display items ----------------------------------------------------
+    figs = sorted(f for f in os.listdir(PACK) if f.lower().endswith((".tif", ".tiff", ".jpg")))
+    chk("PASS" if len(figs) == 5 else "FAIL", "figure files", f"{len(figs)} files")
+    from PIL import Image
+    bad = []
+    for f in figs:
+        im = Image.open(os.path.join(PACK, f))
+        dpi = im.info.get("dpi", (0, 0))[0]
+        if min(im.size) < 900 or max(im.size) > 3000 or dpi < 300:
+            bad.append(f"{f}:{im.size}@{dpi:.0f}dpi")
+    chk("PASS" if not bad else "FAIL", "figure resolution/size", str(bad or "all >=300 dpi, 900-3000 px"))
+
+    tables = sorted(f for f in os.listdir(PACK) if f.startswith("Table ") and f.endswith(".docx"))
+    chk("PASS" if len(tables) == 3 else "FAIL", "table files", f"{len(tables)} files")
+    inline = len(doc.tables)
+    chk("PASS" if inline == 0 else "WARN", "tables not embedded in manuscript",
+        f"{inline} inline table(s) - KJP wants tables on separate sheets")
+
+    total = len(figs) + len(tables)
+    chk("PASS" if total <= 10 else "FAIL", "display item count (limit 10)", str(total))
+
+    # ---- appendices -------------------------------------------------------
+    # KJP has no "supplemental file" category; material too large for the body
+    # must appear as an Appendix.  Renaming the PLOS wording to "Appendix
+    # Table Sx" makes the vocabulary consistent, but if no Appendix section
+    # exists in the manuscript those pointers dangle.
+    n_app = len(re.findall(r"Appendix (?:Table|Fig)", md))
+    has_app = any(b == "Appendix" or b.lower().startswith("appendix") for b in body)
+    chk("PASS" if n_app and has_app else "FAIL",
+        "appendix pointers resolve", f"{n_app} in-text pointer(s), Appendix section present={has_app}")
+
+    # ---- report -----------------------------------------------------------
+    n_fail = sum(1 for s, _, _ in results if s == "FAIL")
+    n_warn = sum(1 for s, _, _ in results if s == "WARN")
+    for status, name, detail in results:
+        print(f"{status:<4} {name:<46} {detail}")
+    print(f"\n{len(results)} checks: PASS={len(results)-n_fail-n_warn} FAIL={n_fail} WARN={n_warn}")
+    return 1 if n_fail else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
