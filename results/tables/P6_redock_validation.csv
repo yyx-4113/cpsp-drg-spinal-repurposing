@@ -1,0 +1,11 @@
+symbol,pdb_id,ligand_ref,ligand_n_heavy_ref,status,reason,n_ref_atoms,n_pose_atoms,n_paired,ambiguous_pairs,element_mismatch,n_fragments,topology_source,n_torsions,vina_score,n_models,rmsd_inplace,rmsd_fitted,rmsd_best_of_n,score_best_of_n,pass_2A
+GALNS,4FDJ,NGA,15.0,OK,,15,15,15,0,0,1,distance-perceived,6,-5.185,5,10.225,0.548,8.835,-3.524,NO
+SLC2A1,6THA,P33,22.0,OK,,22,22,22,0,0,1,distance-perceived,21,-4.364,8,9.628,1.667,6.656,-3.022,NO
+TNIK,6RA7,JWK,22.0,OK,,22,22,22,0,13,1,distance-perceived,3,-9.257,4,0.212,0.125,0.212,-9.257,YES
+ITPKC,2A98,I3P,24.0,OK,,24,24,24,0,0,1,distance-perceived,15,-5.604,7,8.822,1.754,5.59,-4.232,NO
+AXL,5U6B,7YS,32.0,OK,,32,32,32,0,14,1,distance-perceived,3,-9.379,5,0.455,0.109,0.455,-9.379,YES
+SERPINE1,7AQF,RV2,27.0,OK,,27,27,27,0,17,1,distance-perceived,6,-7.195,5,12.874,1.778,10.017,-5.578,NO
+MAPK14,3LFF,Z83,28.0,FAIL,ligand topology could not be reconstructed (6 fragments),28,0,0,0,0,6,distance-perceived,,nan,0,nan,nan,,,
+VASH2,6J4P,BJL,23.0,FAIL,ligand topology could not be reconstructed (2 fragments),23,0,0,0,0,2,distance-perceived,,nan,0,nan,nan,,,
+ACVR1,6SRH,LU8,32.0,OK,,32,32,32,0,17,1,distance-perceived,6,-9.844,5,2.345,2.316,0.567,-9.788,NO
+ADRA2A,6KUX,E3F,25.0,OK,,25,25,25,0,6,1,distance-perceived,3,-8.791,3,1.681,1.417,1.681,-8.791,YES

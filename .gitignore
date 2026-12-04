@@ -8,6 +8,7 @@ docking/receptors/
 docking/_scratch/
 docking/_smoke/
 docking/_stage1val/
+docking/_redock/
 figures/
 
 # ---- python ----
