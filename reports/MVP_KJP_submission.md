@@ -155,7 +155,7 @@ The author thanks the contributors of the public GEO datasets reanalysed herein.
 The author declares no conflict of interest.
 
 ## Funding
-The author received no financial support for this work. This manuscript reports completed in-silico analyses conducted as preliminary foundation for a pending Fujian Natural Science Foundation grant application; the grant did not fund and did not influence the present analyses, results, or conclusions.
+The author received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors for this work, and no external funder had any role in the design, conduct or reporting of the study.
 
 ## Declaration of generative AI use
 WorkBuddy (an AI writing assistant; underlying model DeepSeek V4.1 Flash) was used for language polishing of author-written text. The tool was not used to generate data, perform statistical analyses, or produce research results: the scientific design, all computational analyses, results and conclusions were conceived, executed and verified by the author, and every edited sentence was checked against the result tables and scripts and corrected where needed. No AI tool is listed as an author or satisfies authorship criteria.

@@ -103,8 +103,7 @@ def main() -> int:
     body = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
     full = "\n".join(body)
     leaks = [k for k in ("Yongxin", "960856791", "0009-0004-9698-6552",
-                         "Fujian University of Traditional Chinese Medicine",
-                         "Wusi Road", "Corresponding author", "Running title")
+                         "Fujian", "Wusi Road", "Corresponding author", "Running title")
              if k in full]
     chk("PASS" if not leaks else "FAIL", "manuscript is blinded", str(leaks or "no author identifiers"))
     chk("PASS" if "Yongxin" not in (doc.core_properties.author or "") else "FAIL",
@@ -199,7 +198,8 @@ def main() -> int:
             main_txt.append(b)
     mw = words(" ".join(main_txt))
     chk("PASS" if mw <= 8000 else "FAIL", "main text word limit (meta-analysis 8000)",
-        f"{mw} words ({mw - 8000:+d} over)")
+        f"{mw} words ({8000 - mw} under limit)" if mw <= 8000
+        else f"{mw} words ({mw - 8000} over limit)")
 
     # ---- display items ----------------------------------------------------
     figs = sorted(f for f in os.listdir(PACK) if f.lower().endswith((".tif", ".tiff", ".jpg")))

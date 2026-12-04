@@ -109,11 +109,11 @@ Meta-analysis 模板、Title Page 模板、Author Check List、Copyright Transfe
 
 | 字段 | 照抄值 |
 |---|---|
-| Conflict of interest | `The author declares no conflict of interest.`（**现稿缺此节，须补**）|
-| Funding | `The author received no financial support for this work. This manuscript reports completed in-silico analyses conducted as preliminary foundation for a pending Fujian Natural Science Foundation grant application; the grant did not fund and did not influence the present analyses, results, or conclusions.` |
-| Data availability | `All code, tables and figures are version-controlled at https://github.com/yyx-4113/cpsp-drg-spinal-repurposing and archived at DOI 10.5281/zenodo.23031998 (https://doi.org/10.5281/zenodo.23031998); the 12 GEO accessions analysed are public. Data are not available on request.`（**现稿此段有残句与过期版本号，须重写**）|
+| Conflict of interest | `The author declares no conflict of interest.` |
+| Funding | `The author received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors for this work, and no external funder had any role in the design, conduct or reporting of the study.`（作者确认**未获任何资助**；原稿提及待审省级基金，已删除）|
+| Data availability | 见当前正稿 `Data availability` 节：GitHub 仓库 URL + Zenodo DOI 10.5281/zenodo.23031998 + 12 个 GEO accession + 产物清单，末句为 `The data and code are available from these archives, not on request.` |
 | Ethics | 沿用现稿 Materials and Methods 的 `Ethics statement` 段（GEO 去标识化再分析、无需额外伦理批准），已合规 |
-| Generative AI | **现稿缺此节**，模板要求写明工具名、版本、开发者、用途、核验方式，见 5-P0-2 的待确认草稿 |
+| Generative AI | `WorkBuddy (an AI writing assistant; underlying model DeepSeek V4.1 Flash)`，用途限语言润色；已写入正稿 `Declaration of generative AI use` |
 
 ### 4.5 签署类
 
@@ -197,5 +197,24 @@ Meta-analysis 模板、Title Page 模板、Author Check List、Copyright Transfe
 **遗留（未改，等作者定）**：
 - 关键词仍为 6 个 —— Instructions（2026-10）与 Author Check List 均写 "6 or more"，仅 meta 模板正文残留 "8-12"；
   按现行权威文件 6 个合规，若要彻底消歧可补到 8（`Pain, Postoperative`；`Gene Expression Profiling`）。
-- Funding 段含 "Fujian Natural Science Foundation"，属合法资助披露，但在双盲稿里会暴露作者所在省份；因是资助方而非作者单位，予以保留。
+- ~~Funding 段含 "Fujian Natural Science Foundation"，属合法资助披露，但在双盲稿里会暴露作者所在省份；因是资助方而非作者单位，予以保留。~~
+  **已解决（2026-12-04 20:00）**：作者确认未获任何资助，Funding 改为标准无资助表述，`Fujian` 在正稿文本层计数 **0**。
+- Discussion 仍保留一句「the author has a pending grant listing ADRA2A among candidate targets, which did not influence these analyses」。
+  它不点基金名称、不点省份，属 ADRA2A 相关潜在利益冲突的诚实披露，与「未获资助」不矛盾（申请≠获资助），故保留；
+  若希望连"待审申请"也不提，告诉我即可删。
 - `Neuropathic Pain` 在 MeSH 中的首选词为 `Neuralgia`，建议投稿前用 MeSH on Demand 复核。
+
+---
+
+## 9. 追加修订：资助声明改为「未获资助」（2026-12-04 20:00）
+
+作者明确：**本工作未获得任何资助**。据此改 `## Funding`：
+
+- 旧：`The author received no financial support for this work. This manuscript reports completed in-silico analyses conducted as preliminary foundation for a pending Fujian Natural Science Foundation grant application; the grant did not fund and did not influence the present analyses, results, or conclusions.`
+- 新：`The author received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors for this work, and no external funder had any role in the design, conduct or reporting of the study.`
+
+连带效果：双盲稿中 `Fujian` 一词彻底消失（原仅出现在该基金名中），盲审泄漏面收窄。
+门禁同步硬化：`kjp_gate.py` 盲审泄漏词表把 `Fujian University of Traditional Chinese Medicine` 换成更强的 `Fujian`，
+以后任何重建只要把省份/单位写回正稿即 FAIL。
+
+复验：`kjp_gate.py` 39/39（0 FAIL / 0 WARN）、`kjp_number_check.py` 15/15；正稿 7,851 词（余量 149）。
