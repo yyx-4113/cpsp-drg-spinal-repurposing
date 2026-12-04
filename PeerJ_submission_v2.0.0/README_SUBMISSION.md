@@ -84,7 +84,7 @@ GSE158825 的 IRB 与知情同意记录在该数据集的原始存档中；动�
 | 补充材料格式 | 图 PDF/JPG/EPS/PNG；表 PDF/DOCX/XLSX；**Article 必须 PDF** | ✅ Data S1=docx、Tables S1-S7=docx、Article S1=pdf |
 | 引用格式 | 作者—年份，文献表按作者字母排序 | ✅ 40 条 |
 | Cover letter | 不需要 | — （用 "Notes to Staff" 字段代替） |
-| 费用 | 固定 APC，无页数/篇幅附加费 | ✅ 官方定价页（2026-12-01 更新）只列 APC $2,370 + 当地税，可选加项仅「非商业许可 $395」「按字数计价的语言润色」；**未见任何 page/length surcharge**。故篇幅长短不影响费用，无需预估页数 |
+| 费用 | 固定 APC + **长篇附加费** | APC **$2,370 + 当地税**（定价页 2026-12-01 更新，可选加项仅「非商业许可 $395」「按字数计价的语言润色」）。**另有**：Author Instructions 明文——最终**排版后 PDF 超过 35 页**需另付服务费（非 APC，且不可用折扣码），须先邮件 `editorial.support@peerj.com` 商议。本稿正文 13,139 词 + 文献 2,891 词，按 500–600 词/页估算约 **25–31 页**（含 5 图 3 表），**低于阈值但余量不大**，须在系统生成 PDF 后核对真实页数 |
 
 ---
 
@@ -124,10 +124,13 @@ presubmit_audit **FAIL=0 / WARN=1**（WARN 即上表所述 Tables S1-S7 合并�
   显得有所隐瞒；但也会把一个本不存在于 PeerJ 记录中的事件带入本案。
 - **第三条路（本次核实官方政策时新发现，供参考）**：PeerJ 有明文 **"Prior Peer Review
   Consideration"** 政策——愿意采用其他期刊已完成的同行评审，以缩短决定时间。走这条路需：
-  ①取得原刊书面许可（作为 Supplemental File 上传）；②在 Notes to Staff 说明；③上传
-  "external reviews" 类型的评审文件；④另交一份"据评审所作修改"的说明文档。本稿手上的
-  PLOS R1/R2 报告正好可用，但**必须先向 PLOS 申请书面许可**，且等于主动披露投稿史。
-  该路径收益是可能直接进入修回而非再送审，成本是披露与等待许可。
+  ①**取得原刊书面许可**（官方原文 "Please obtain written permission from the other journal
+  to use these reviews and upload it as a Supplemental File"），作为 Supplemental File 上传；
+  ②在 Notes to Staff 说明；③上传 "external reviews" 类型的评审文件；④另交一份"据评审所作修改"
+  的说明文档。**且 PeerJ 员工会自行联系原刊**确认评审"complete and unedited"并索取许可
+  （"Staff will then contact the other journal…"），故这条路上没有绕开许可的写法。
+  本稿手上的 PLOS R1/R2 报告正好可用，但**必须先向 PLOS 申请书面许可**，且等于主动披露投稿史。
+  该路径收益是可能直接进入修回而非再送审，成本是披露 + 等待对方答复（对方亦可能拒绝）。
 
 我的建议：**不主动展开叙事，但如被问及则如实回答**，并在投稿前确认稿件自身已无任何可被
 追溯的声明-产物不符（本次审计的四项：数据可用性、AI 披露、引用真实性、图像复用，均已逐项实测）。
@@ -160,6 +163,7 @@ presubmit_audit **FAIL=0 / WARN=1**（WARN 即上表所述 Tables S1-S7 合并�
 Author Contributions / Data Availability 全部见本文件第二节，直接复制。
 
 **提交前最后三件事**：
-1. 确认系统生成的 PDF 里行号连续、图注位置正确、表格未挤成乱码（系统会重排，务必看一眼）；
+1. 确认系统生成的 PDF 里行号连续、图注位置正确、表格未挤成乱码（系统会重排，务必看一眼），
+   **并记下末页页码**——若超过 35 页，需先邮件 `editorial.support@peerj.com` 商议长篇附加费，否则可能在录用后被动加收；
 2. 确认"是否正在其他期刊审理"如实答 **否**（本稿当前不在任何刊审理中）；
 3. Notes to Staff 按第五节的决定填写或不填。
