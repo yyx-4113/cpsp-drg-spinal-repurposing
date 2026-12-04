@@ -174,3 +174,28 @@ Meta-analysis 模板、Title Page 模板、Author Check List、Copyright Transfe
 1. **是否按 P0 全部改**（搬作者块到 Title Page、补 COI 与 AI 声明、合并 Conclusion）——这是投稿的前置条件，不改会被退回。
 2. **AI 声明里填什么工具与版本**——我不代填，需要你按实际使用记录给出。
 3. **是否向 KJP 披露 PLOS/PeerJ 投稿史**——KJP 只问"是否同时投他刊/是否投过本刊"，按字面无需主动披露他刊历史；但版权协议第 4 条要求声明"未在他处发表且未在他处审理中"，该声明本身为真（两处均已终止）。是否额外主动说明，仍由你定。
+
+---
+
+## 8. 执行记录（2026-12-04 19:50 前后落地）
+
+作者裁决：P0 四条全改；AI 声明按「WorkBuddy + DeepSeek，仅语言润色」；不主动披露 PLOS/PeerJ 投稿史。
+
+| 项 | 改动 | 落地位置 |
+|---|---|---|
+| P0-1 双盲 | 正稿删去作者/单位/通讯作者/ORCID；新建独立 `Title Page.docx`（Name / Affiliation / Address(Zip) / E-mail / Tel / Fax / ORCID / Running Title 逐格对应 KJP 模板）；`docx` 文档属性里的作者名也改为 `KJP blinded manuscript`；`Author contributions` 的 "Y.Y." 改为 "The author" | `reports/MVP_KJP_titlepage.md`（新）、`scripts/build_kjp_pack.py` |
+| P0-2 AI 声明 | 新增 `## Declaration of generative AI use`；**同时纠正一处事实错误**——Methods 里原写 "Claude, Anthropic"，与作者实际使用不符，已删除并把声明集中到独立一节 | `reports/MVP_KJP_submission.md` |
+| P0-3 COI | 新增 `## Conflict of interest`：`The author declares no conflict of interest.` | 同上 |
+| P0-4 Conclusion | 删去 `### Conclusion` 小标题，该段并入 Discussion 末段（`### Limitations` 之后），符合 KJP "不要把结论单列成节" | 同上 |
+| 表位 | 4 张表并入正稿，每表新起一页；不再生成独立 `Table N.docx`；门禁改为断言「正稿内 4 个表题 + 各表独立页」 | `scripts/build_kjp_pack.py`、`scripts/kjp_gate.py` |
+| 表重复 | **发现并列修正**：原 Table 3 与 Table 4 装的是同一批 10 个靶点（Table 4 为 A/B 合并版）。现 Table 4 独享 10 靶点证据；Table 3 只保留反向对照/富集判定（Table 4 没有的内容），并加一句指向 Table 4 | 同上 |
+| Data availability | 删去过期 `v1.9.0` 与"与 v1.9.0 逐字节一致"的失效表述，删去残句 `Data are not "available on request".`，合并为一段，只保留仓库 URL + Zenodo DOI + 文件清单 | `reports/MVP_KJP_submission.md` |
+
+**门禁终态**：`kjp_gate.py` 39/39（0 FAIL / 0 WARN，新增盲审、题名页字段、隐藏标题、表位 4 项）；
+`kjp_number_check.py` 15/15。正文 7,851 词（较上一版减少 71 词，因 AI 声明从 Methods 移入后置节，不计入正文）。
+
+**遗留（未改，等作者定）**：
+- 关键词仍为 6 个 —— Instructions（2026-10）与 Author Check List 均写 "6 or more"，仅 meta 模板正文残留 "8-12"；
+  按现行权威文件 6 个合规，若要彻底消歧可补到 8（`Pain, Postoperative`；`Gene Expression Profiling`）。
+- Funding 段含 "Fujian Natural Science Foundation"，属合法资助披露，但在双盲稿里会暴露作者所在省份；因是资助方而非作者单位，予以保留。
+- `Neuropathic Pain` 在 MeSH 中的首选词为 `Neuralgia`，建议投稿前用 MeSH on Demand 复核。

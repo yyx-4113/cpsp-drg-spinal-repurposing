@@ -5,18 +5,22 @@ KJP requirements implemented here (from https://www.epain.org/author/authors.php
 revised October 2026):
   * Word/RTF, US Letter or A4, double spacing, >=10 pt, 2 cm side margins,
     3 cm top/bottom margins, line numbers                      -> kjp_document()
-  * Order: title page, abstract, introduction, materials and methods, results,
-    discussion, acknowledgments, references, tables, figure legends
+  * Double-blind review: the manuscript carries no author names, affiliations,
+    e-mail or ORCID; those live on a separate title page file   -> build_title_page()
+  * Order: title, abstract, introduction, materials and methods, results,
+    discussion, acknowledgments, conflict of interest, funding, generative-AI
+    declaration, data availability, author contributions, references, tables,
+    figure legends
   * Every major section starts on a new page                  -> page_break_before
   * Page numbers centred at the foot                          -> inherited
   * Abstract <=250 words with Background/Methods/Results/Conclusions
   * >=6 MeSH key words, semicolon separated, final period
   * References: square brackets in text, numbered in citation order
-  * Tables and figures as separate files, figures as TIF/JPG
+  * Tables inside the article, one per sheet; figures as separate TIF files
+  * No separate Conclusion heading (merged into the Discussion)
 
 Not implemented (reported by kjp_gate.py instead of silently "fixed"):
-  * the 8000-word meta-analysis limit - the converted main text is well over it
-  * the one table still embedded in Results (the docking target list)
+  * the 8000-word meta-analysis limit
 """
 from __future__ import annotations
 
@@ -34,12 +38,25 @@ import build_peerj_pack as BP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "reports", "MVP_KJP_submission.md")
+TITLEPAGE_SRC = os.path.join(ROOT, "reports", "MVP_KJP_titlepage.md")
+TABLE4_SRC = os.path.join(ROOT, "reports", "MVP_KJP_table4.md")
 LEGENDS_SRC = os.path.join(ROOT, "reports", "MVP_PeerJ_submission.md")
 OUT = os.path.join(ROOT, "KJP_submission_v0.1")
 FIGDIR = os.path.join(ROOT, "PeerJ_submission_v2.0.0")
 
 RUNNING_TITLE = "DRG nerve-injury programme: repurposing null"
 MIN_FONT = 10
+
+# These are separate headings in the KJP template but run on continuously after
+# the Acknowledgments, as they do in published KJP articles; forcing a page break
+# on each would add five near-empty pages.
+BACK_MATTER = ("Conflict of interest", "Funding", "Declaration of generative AI use",
+               "Data availability", "Author contributions")
+
+TABLE3_CAPTION = ("Table 3. Reverse-control and enrichment verdicts for the five "
+                  "ChEMBL-annotated docking targets.")
+
+SEPARATOR = re.compile(r"^\|[\s:|-]+\|$")
 
 
 def kjp_document():
@@ -58,7 +75,9 @@ def kjp_document():
         ln.set(qn("w:restart"), "continuous")
         s._sectPr.append(ln)
     cp = doc.core_properties
-    cp.author = "Yongxin Yang"
+    # Metadata is not part of the visible file, but a name here is still an
+    # identifier a reviewer can read from the .docx properties.
+    cp.author = "KJP blinded manuscript"
     cp.title = B.MS_TITLE
     return doc
 
@@ -109,6 +128,16 @@ def add_pipe_table(doc, rows):
 def split_row(line):
     line = line.strip().strip("|")
     return [c.strip() for c in line.split("|")]
+
+
+def pipe_rows(text: str) -> list[list[str]]:
+    """All pipe-table rows in a markdown fragment, header first."""
+    rows = []
+    for line in text.split("\n"):
+        s = line.strip()
+        if s.startswith("|") and not SEPARATOR.match(s):
+            rows.append(split_row(s))
+    return rows
 
 
 def render_body(doc, md, *, first_section_new_page=False):
@@ -163,46 +192,116 @@ def render_body(doc, md, *, first_section_new_page=False):
         B.para(doc, " ".join(buf), space_after=0)
 
 
-def build_title_page(doc, title_line: str):
-    B.para(doc, "Title", bold=True, size=11, space_after=2)
-    B.para(doc, title_line, bold=True, size=14, align=WD_ALIGN_PARAGRAPH.LEFT, space_after=10)
+# --------------------------------------------------------------------------- #
+# title page (separate file: KJP reviews blind)
+# --------------------------------------------------------------------------- #
+def build_title_page(path: str) -> str:
+    md = open(TITLEPAGE_SRC, encoding="utf-8").read()
+    doc = kjp_document()
+    for line in md.split("\n"):
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith("# "):
+            B.para(doc, s[2:].strip(), bold=True, size=14, space_after=12,
+                   align=WD_ALIGN_PARAGRAPH.LEFT)
+        elif s.startswith("**") and s.count("**") >= 2:
+            B.para(doc, s.replace("**", ""), bold=True, space_before=6, space_after=4)
+        else:
+            B.para(doc, s, space_after=4)
+    doc.save(path)
+    return path
 
 
-def build_manuscript(path: str, title: str) -> str:
+# --------------------------------------------------------------------------- #
+# tables (inside the manuscript, one per sheet)
+# --------------------------------------------------------------------------- #
+def render_tables(doc) -> int:
+    """Append the four display tables, each starting a new sheet.
+
+    Table 3 and Table 4 previously held the same ten docking targets, because
+    the merged ten-target sheet (Table 4) was added without retiring the split
+    Panel A/Panel B version (Table 3).  The ten-target evidence now lives only
+    in Table 4; Table 3 keeps the reverse-control and enrichment verdicts,
+    which Table 4 does not carry.
+    """
+    blocks = BP.table_blocks()
+    n = 0
+
+    # ---- Table 1: text table (bulleted), no grid --------------------------
+    p = B.para(doc, BP.TABLE1_CAPTION, bold=True, size=12, space_after=8,
+               align=WD_ALIGN_PARAGRAPH.LEFT)
+    p.paragraph_format.page_break_before = True
+    render_body(doc, blocks["1"].split("\n", 1)[1].strip())
+    n += 1
+
+    # ---- Table 2: 35 hub genes, rows from the CSV -------------------------
+    p = B.para(doc, BP.TABLE2_CAPTION, bold=True, size=10, space_after=8,
+               align=WD_ALIGN_PARAGRAPH.LEFT)
+    p.paragraph_format.page_break_before = True
+    B.add_table(doc, BP.table2_rows(), size=8.5)
+    B.para(doc, BP.TABLE2_NOTE, size=8.5, space_before=6)
+    n += 1
+
+    # ---- Table 3: reverse-control / enrichment verdicts -------------------
+    body3 = blocks["3"]
+    verdict = body3.split("(3b)", 1)[1]
+    p = B.para(doc, TABLE3_CAPTION, bold=True, size=12, space_after=8,
+               align=WD_ALIGN_PARAGRAPH.LEFT)
+    p.paragraph_format.page_break_before = True
+    B.para(doc, "The ten dockable targets and their meta-analysis evidence are "
+                "in Table 4. AUC-based enrichment is reported raw and after "
+                "size-independent correction, with the reverse positive control "
+                "as the gate.", space_after=8)
+    B.add_table(doc, pipe_rows(verdict), size=8)
+    flip = [l.strip()[2:] for l in verdict.split("\n") if l.strip().startswith("- Breadth flip")]
+    if flip:
+        B.para(doc, flip[0], size=9, space_before=8, space_after=0)
+    n += 1
+
+    # ---- Table 4: ten tractable targets, merged with a Group column ------
+    raw = [b.strip() for b in open(TABLE4_SRC, encoding="utf-8").read().split("\n\n") if b.strip()]
+    caption, table_md, note = raw[0], raw[1], raw[2]
+    p = B.para(doc, caption, bold=True, size=10, space_after=8,
+               align=WD_ALIGN_PARAGRAPH.LEFT)
+    p.paragraph_format.page_break_before = True
+    B.add_table(doc, pipe_rows(table_md), size=8)
+    B.para(doc, note, size=8.5, space_before=6, space_after=0)
+    n += 1
+
+    return n
+
+
+# --------------------------------------------------------------------------- #
+# manuscript (blinded)
+# --------------------------------------------------------------------------- #
+def build_manuscript(path: str) -> str:
     md = open(SRC, encoding="utf-8").read()
-
-    # split the md: title page block is everything before "## Abstract"
-    head, rest = md.split("## Abstract", 1)
-    rest = "## Abstract" + rest
+    rest = md.split("\n", 1)[1]
 
     doc = kjp_document()
 
-    # ---- title page -------------------------------------------------------
-    for line in head.split("\n"):
-        s = line.strip()
-        if not s or s == "---":
-            continue
-        if s.startswith("# "):
-            build_title_page(doc, s[2:].strip())
-        elif s.startswith("**Corresponding author:**"):
-            B.para(doc, "**Corresponding author.** " + s.split("**", 2)[2].strip(" :"),
-                   space_before=8, space_after=0)
-        elif s.startswith("¹"):
-            B.para(doc, s, space_after=0)
-        else:
-            B.para(doc, s, bold=True, space_after=0)
-
-    B.para(doc, f"**Running title.** {RUNNING_TITLE}", space_before=8, space_after=0)
+    # ---- title (blinded: no authors, no affiliations) --------------------
+    title = re.search(r"^# (.+)$", md, re.M).group(1).strip()
+    B.para(doc, title, bold=True, size=14, space_after=12,
+           align=WD_ALIGN_PARAGRAPH.LEFT)
 
     # ---- abstract .. references ------------------------------------------
-    # Abstract starts a new page but is not itself a "major section" break target
     abstract, body = rest.split("## Introduction", 1)
-    heading(doc, "Abstract", page_break=True)
-    render_body(doc, abstract.replace("## Abstract", "", 1).strip(), first_section_new_page=True)
+    heading(doc, "Abstract", page_break=False)
+    render_body(doc, abstract.replace("## Abstract", "", 1).strip(),
+                first_section_new_page=True)
     heading(doc, "Introduction", page_break=True)
     render_body(doc, body, first_section_new_page=True)
 
-    # ---- figure legends on their own page --------------------------------
+    # ---- back matter runs on after the acknowledgments -------------------
+    for p in doc.paragraphs:
+        if p.text.strip() in BACK_MATTER:
+            p.paragraph_format.page_break_before = False
+
+    # ---- tables, then figure legends ------------------------------------
+    render_tables(doc)
+
     legends = open(LEGENDS_SRC, encoding="utf-8").read()
     legends = legends.split("## Figure legends", 1)[1]
     heading(doc, "Figure legends", page_break=True)
@@ -217,27 +316,6 @@ def build_manuscript(path: str, title: str) -> str:
         else:
             B.para(doc, s, space_after=8)
 
-    doc.save(path)
-    return path
-
-
-def build_table4() -> str:
-    """Table 4: the ten tractable docking targets.
-
-    These rows used to sit inside Results as two inline markdown tables
-    (Panel A and Panel B).  KJP wants tables on separate sheets, and the
-    journal allows at most 10 display items, so the two panels are merged
-    into one sheet with a Group column rather than split into two files.
-    """
-    src = open(os.path.join(ROOT, "reports", "MVP_KJP_table4.md"),
-               encoding="utf-8").read().strip()
-    blocks = [b.strip() for b in src.split("\n\n") if b.strip()]
-    doc = kjp_document()
-    caption, *rest = blocks
-    B.para(doc, caption, bold=True, size=12, space_after=8, align=WD_ALIGN_PARAGRAPH.LEFT)
-    for b in rest:
-        B.render_markdown(doc, b)
-    path = os.path.join(OUT, "Table 4.docx")
     doc.save(path)
     return path
 
@@ -265,19 +343,15 @@ def copy_figures_tif() -> list[str]:
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
 
-    md = open(SRC, encoding="utf-8").read()
-    title = re.search(r"^# (.+)$", md, re.M).group(1).strip()
-    build_manuscript(os.path.join(OUT, "Manuscript.docx"), title)
+    # Tables now live inside the manuscript.  Remove the standalone files the
+    # previous build wrote, so the pack cannot ship the same table twice.
+    for f in os.listdir(OUT):
+        if re.match(r"^Table \d\.docx$", f):
+            os.remove(os.path.join(OUT, f))
 
-    # tables: reuse the PeerJ builders so the numbers cannot drift
-    blocks = BP.table_blocks()
-    BP.OUT = OUT
-    BP.build_table1(blocks["1"])
-    BP.build_table2()
-    BP.build_table3(blocks["3"])
-    build_table4()
-
-    figs = copy_figures_tif()
+    build_manuscript(os.path.join(OUT, "Manuscript.docx"))
+    build_title_page(os.path.join(OUT, "Title Page.docx"))
+    copy_figures_tif()
 
     print(f"pack: {OUT}")
     for f in sorted(os.listdir(OUT)):

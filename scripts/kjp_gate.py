@@ -69,40 +69,69 @@ def main() -> int:
     chk("PASS" if "PAGE" in footer_xml else "FAIL", "page number field",
         "PAGE field in footer" if "PAGE" in footer_xml else "absent")
 
-    # ---- section order ----------------------------------------------------
-    want = ["Abstract", "Introduction", "Materials and Methods", "Results",
+    # The title and the abstract share page 1 (KJP template), so the abstract is
+    # required to exist but is not required to start a new page.
+    want = ["Introduction", "Materials and Methods", "Results",
             "Discussion", "Acknowledgments", "References", "Figure legends"]
     found = []
     for p in doc.paragraphs:
         t = p.text.strip()
         if t in want and p.paragraph_format.page_break_before:
             found.append(t)
-    chk("PASS" if found == want else "FAIL", "section order",
+    chk("PASS" if found == want else "FAIL", "section order (Title+Abstract on page 1)",
         " -> ".join(found) if found else "none with page break")
     missing = [x for x in want if x not in found]
     if missing:
         chk("FAIL", "missing sections", ", ".join(missing))
+    order = [p.text.strip() for p in doc.paragraphs
+             if p.text.strip() in ("Abstract", "Introduction")]
+    chk("PASS" if order[:2] == ["Abstract", "Introduction"] else "FAIL",
+        "abstract precedes introduction", " -> ".join(order[:2]) or "absent")
 
-    # ---- title page -------------------------------------------------------
+    # The KJP template puts these after the acknowledgments; they run on
+    # continuously, so they carry no page break of their own.
+    back = ["Conflict of interest", "Funding", "Declaration of generative AI use",
+            "Data availability", "Author contributions"]
+    heads = [p.text.strip() for p in doc.paragraphs]
+    absent = [b for b in back if b not in heads]
+    chk("PASS" if not absent else "FAIL", "back-matter sections", ", ".join(absent) or "all 5 present")
+    chk("PASS" if "Conclusion" not in heads else "FAIL",
+        "no standalone Conclusion heading",
+        "merged into the Discussion" if "Conclusion" not in heads else "still a separate section")
+
+    # ---- blinding (KJP reviews double-blind) ------------------------------
     body = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
-    running = [b for b in body if b.startswith("Running title.")]
-    if running:
-        rt = running[0].split(".", 1)[1].strip()
-        chk("PASS" if len(rt) <= 45 else "FAIL", "running title length",
-            f"{len(rt)} chars (limit 45)")
-    else:
-        chk("FAIL", "running title", "absent")
+    full = "\n".join(body)
+    leaks = [k for k in ("Yongxin", "960856791", "0009-0004-9698-6552",
+                         "Fujian University of Traditional Chinese Medicine",
+                         "Wusi Road", "Corresponding author", "Running title")
+             if k in full]
+    chk("PASS" if not leaks else "FAIL", "manuscript is blinded", str(leaks or "no author identifiers"))
+    chk("PASS" if "Yongxin" not in (doc.core_properties.author or "") else "FAIL",
+        "document properties anonymised", repr(doc.core_properties.author))
 
-    corr = [b for b in body if b.startswith("Corresponding author.")]
-    if corr:
-        has_orcid = "ORCID" in corr[0]
-        has_mail = "@" in corr[0]
-        chk("PASS" if has_orcid and has_mail else "FAIL", "corresponding author block",
-            f"ORCID={has_orcid} email={has_mail}")
-        chk("FAIL" if "<<TODO" in corr[0] else "PASS", "no unfilled placeholder",
-            "phone number still <<TODO-PHONE>>" if "<<TODO" in corr[0] else "clean")
+    # ---- title page (separate file) ---------------------------------------
+    tp_path = os.path.join(PACK, "Title Page.docx")
+    if os.path.exists(tp_path):
+        tp = Document(tp_path)
+        tp_text = "\n".join(p.text for p in tp.paragraphs)
+        fields = {"name": "Yongxin Yang", "affiliation": "Fujian University",
+                  "zip": "350003", "email": "@", "tel": "+86", "fax": "Fax",
+                  "orcid": "0009-0004-9698-6552"}
+        absent_f = [k for k, v in fields.items() if v not in tp_text]
+        chk("PASS" if not absent_f else "FAIL", "title page fields", ", ".join(absent_f) or
+            "name/affiliation/zip/email/tel/fax/ORCID all present")
+        m = re.search(r"Running Title:\s*(.+)", tp_text)
+        if m:
+            rt = m.group(1).strip()
+            chk("PASS" if len(rt) <= 45 else "FAIL", "running title length",
+                f"{len(rt)} chars (limit 45)")
+        else:
+            chk("FAIL", "running title", "absent from title page")
+        chk("PASS" if "<<TODO" not in tp_text else "FAIL", "no unfilled placeholder",
+            "clean" if "<<TODO" not in tp_text else "placeholder left")
     else:
-        chk("FAIL", "corresponding author block", "absent")
+        chk("FAIL", "title page file", "Title Page.docx missing")
 
     # ---- abstract ---------------------------------------------------------
     try:
@@ -184,13 +213,21 @@ def main() -> int:
             bad.append(f"{f}:{im.size}@{dpi:.0f}dpi")
     chk("PASS" if not bad else "FAIL", "figure resolution/size", str(bad or "all >=300 dpi, 900-3000 px"))
 
-    tables = sorted(f for f in os.listdir(PACK) if f.startswith("Table ") and f.endswith(".docx"))
-    chk("PASS" if len(tables) == 4 else "FAIL", "table files", f"{len(tables)} files")
-    inline = len(doc.tables)
-    chk("PASS" if inline == 0 else "FAIL", "tables not embedded in manuscript",
-        f"{inline} inline table(s) - KJP wants tables on separate sheets")
+    # KJP wants the tables inside the article, one per sheet - not as separate
+    # files.  An earlier version of this gate asserted the opposite, which was a
+    # misreading of "separate sheet" as "separate file".
+    standalone = sorted(f for f in os.listdir(PACK) if re.match(r"^Table \d\.docx$", f))
+    chk("PASS" if not standalone else "FAIL", "no standalone table files",
+        str(standalone) if standalone else "tables live in the manuscript")
 
-    total = len(figs) + len(tables)
+    caps = [p for p in doc.paragraphs if re.match(r"^Table \d\.", p.text.strip())]
+    chk("PASS" if len(caps) == 4 else "FAIL", "tables embedded in manuscript",
+        f"{len(caps)} caption(s) found, expected 4")
+    nobreak = [p.text.strip()[:24] for p in caps if not p.paragraph_format.page_break_before]
+    chk("PASS" if caps and not nobreak else "FAIL", "each table starts a new sheet",
+        str(nobreak) if nobreak else f"{len(caps)}/{len(caps)} on their own page")
+
+    total = len(figs) + len(caps)
     chk("PASS" if total <= 10 else "FAIL", "display item count (limit 10)", str(total))
 
     # ---- archived supplement ---------------------------------------------

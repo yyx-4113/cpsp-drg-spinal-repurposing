@@ -156,9 +156,29 @@ def table_blocks() -> dict[str, str]:
     return out
 
 
+TABLE1_CAPTION = "Table 1. DRG-axis meta-analysis core signature summary."
+
+TABLE2_CAPTION = (
+    "Table 2. Thirty-five candidate hub genes identified by the dual-machine-learning "
+    "consensus (>=2 of 3 methods: LASSO bootstrap, Random Forest mean-decrease-Gini, "
+    "XGBoost |SHAP|). Methods (n/3) = number of selectors nominating the gene; In meta "
+    "core = membership in the 2,750-gene core (meta_FDR < 0.05 and consistency >= 0.8), "
+    "taken from the in_meta_core boolean in P3_hub_genes.csv."
+)
+
+TABLE2_NOTE = (
+    "Note. LASSO freq = resampling selection frequency (B = 100); RF Gini and SHAP |abs| "
+    "are the mean-decrease-Gini and mean |SHAP| importance. Bootstrap stability (B = 200): "
+    "2/35 hubs reached >=0.9 resampling stability (SPRR1A 1.00, ATF3 0.94; per-gene "
+    "recovery 14.0%-100.0%); the docking target set recovered a mean of 8.70 (median 9) "
+    "of the 17 dock-eligible hubs per resample (P(>=3 of 17) = 1.000). Source: "
+    "P3_hub_genes.csv, P3_hub_bootstrap.csv."
+)
+
+
 def build_table1(block: str) -> str:
     doc = peerj_document()
-    B.para(doc, "Table 1. DRG-axis meta-analysis core signature summary.", bold=True,
+    B.para(doc, TABLE1_CAPTION, bold=True,
            size=12, space_after=8)
     body = block.split("\n", 1)[1] if "\n" in block else ""
     render(doc, body.strip())
@@ -167,7 +187,7 @@ def build_table1(block: str) -> str:
     return path
 
 
-def build_table2() -> str:
+def table2_rows() -> list[list[str]]:
     rows = [["Hub", "Methods (n/3)", "In meta core", "LASSO freq", "RF Gini", "SHAP |abs|"]]
     with open(os.path.join(B.TBL, "P3_hub_genes.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -181,21 +201,16 @@ def build_table2() -> str:
     assert rows[0][2] == "In meta core"
     assert {r[2] for r in rows[1:]} <= {"Yes", "No"}
     assert len(rows) == 36, f"expected 35 hubs, got {len(rows) - 1}"
+    return rows
+
+
+def build_table2() -> str:
+    rows = table2_rows()
 
     doc = peerj_document()
-    B.para(doc, "Table 2. Thirty-five candidate hub genes identified by the dual-machine-learning "
-                "consensus (>=2 of 3 methods: LASSO bootstrap, Random Forest mean-decrease-Gini, "
-                "XGBoost |SHAP|). Methods (n/3) = number of selectors nominating the gene; In meta "
-                "core = membership in the 2,750-gene core (meta_FDR < 0.05 and consistency >= 0.8), "
-                "taken from the in_meta_core boolean in P3_hub_genes.csv.",
-           bold=True, size=10, space_after=8)
+    B.para(doc, TABLE2_CAPTION, bold=True, size=10, space_after=8)
     B.add_table(doc, rows, size=8.5)
-    B.para(doc, "Note. LASSO freq = resampling selection frequency (B = 100); RF Gini and SHAP |abs| "
-                "are the mean-decrease-Gini and mean |SHAP| importance. Bootstrap stability (B = 200): "
-                "2/35 hubs reached >=0.9 resampling stability (SPRR1A 1.00, ATF3 0.94; per-gene "
-                "recovery 14.0%-100.0%); the docking target set recovered a mean of 8.70 (median 9) "
-                "of the 17 dock-eligible hubs per resample (P(>=3 of 17) = 1.000). Source: "
-                "P3_hub_genes.csv, P3_hub_bootstrap.csv.", size=8.5, space_before=6)
+    B.para(doc, TABLE2_NOTE, size=8.5, space_before=6)
     path = os.path.join(OUT, "Table 2.docx")
     doc.save(path)
     return path
