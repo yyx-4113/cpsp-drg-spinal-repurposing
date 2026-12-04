@@ -62,6 +62,37 @@ re-docking validation outputs (`P6_redock_validation.csv`/`.json`) and venue-spe
 reformatting, while every pre-existing result table and figure is unchanged and byte-identical
 to that snapshot. Data are not "available on request".
 
+**Notes to Reviewers（邀请审稿人的说明，会原文进邀请邮件）**
+
+> This is a reanalysis of 12 public transcriptomes that asks a question most pain-transcriptome
+> papers skip: does a DRG-centred nerve-injury programme replicate across species and models, and
+> does it survive an honest attempt at target ranking?
+>
+> Three things may be of specific interest. First, the meta-analysis spans rat, mouse and human,
+> keeps incision and nerve injury as separate arms, and uses the incision contrast as a held-out,
+> non-circular translation test rather than pooling it. Second, hub identification is dual machine
+> learning with leave-one-dataset-out validation, not differential-expression ranking. Third, the
+> drug-repurposing arm reports a null and then dissects it: full-library docking gives AUC 0.532
+> (p = 0.118), whereas the 620-drug CNS-prior subset gives 0.618, a breadth flip that shows how
+> subsetting manufactures apparent enrichment. Cognate-ligand re-docking bounds that null, and the
+> controls indicate the limit lies in scoring saccharides and polyphosphates rather than in sampling
+> depth.
+>
+> All code and every result table are version-controlled under a tagged public release, so any
+> reported number can be checked directly.
+
+166 词 / 1,154 字符。**短版（若字段限长）**：A 12-dataset cross-species meta-analysis of the
+dorsal root ganglion that separates incision from nerve injury, uses incision as a held-out
+translation test, calls hubs by dual machine learning with leave-one-dataset-out validation, and
+reports a drug-repurposing null together with a dissection of it: full-library AUC 0.532
+(p = 0.118) versus 0.618 in a CNS-prior subset, a breadth flip showing how subsetting manufactures
+enrichment. Code and all tables are in a tagged public release.（72 词 / 488 字符）
+
+写这段的三条纪律：①不出现 "first time / novel / groundbreaking"——PeerJ 明说不以新颖性审稿，
+写了反而显得不懂规则；②阴性结论**不放在第一句**，先用可核查的方法学问题钓住审稿人，否则容易被
+"没新意"直接拒审；③三个"具体"全部带数字（0.532 / 0.618 / 620），因为这段的功能是让人相信
+点开 PDF 能查到东西，而不是听形容词。
+
 **Ethics Statement**
 见 `Manuscript.docx` 的 Materials & Methods → Ethics statement（二次分析公开去标识化数据；
 GSE158825 的 IRB 与知情同意记录在该数据集的原始存档中；动物数据集的 IACUC 由原始存档记录；
